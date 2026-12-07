@@ -1,51 +1,23 @@
-# Benchyard AI and Third Party Services Terms
+# 第三方智能体与模型服务说明
 
-Version: 0.2 | Last updated: October 10, 2026
+版本：v1.0 ｜ 更新日期：2026 年 12 月 6 日
 
-These terms supplement the [Terms of Service](terms-of-service.md) for coding agents, model services, MCP tools, plugins, repositories, custom endpoints, and other external services used through Benchyard.
+## 1. 平台定位与边界
 
-## 1. Separate services and authorization
+Benchyard 是由湃韵科技（北京）有限公司提供的**云端研发工作区与智能体编排工具**。本平台负责提供受控的独立云端工作区、文件与终端工具、凭据保护以及审批通知流，**不直接研发或运营第三方通用大语言模型**。
 
-Benchyard supplies a workspace and tools to operate supported integrations. It is separate from the third-party providers you connect. Offering an integration does not imply that its provider endorses Benchyard; third-party names and trademarks belong to their owners.
+## 2. 当前支持的智能体
 
-You must have a valid account or other entitlement and permission for the specific integration method. A technical ability to sign in is not evidence that a provider allows commercial hosting, credential custody, automated access, redistribution, or use by the relevant entity or in the relevant region. Only integration methods expressly offered by Benchyard and permitted under the applicable provider arrangement may be used.
+当前 `console.benchyard.cn` 正式支持接入以下 4 款智能体工具：
+- **Cursor**
+- **Kimi**（月之暗面）
+- **GLM**（智谱 AI）
+- **DeepSeek**（深度求索）
 
-A provider's terms may distinguish an individual subscription, enterprise entitlement, API account, and third-party gateway. We do not convert one entitlement into another. You must not share or pool personal subscription credentials or use an integration to avoid provider restrictions. We may disable an integration if its authorization cannot be established.
+上述名称及图标商标均归其各自权利人所有。Benchyard 与相关服务商之间不存在隶属、背书或代理关系。
 
-## 2. Account and API key connections
+## 3. 凭据、合规与内容责任
 
-For a provider that permits credential management by Benchyard, connecting an account or key authorizes us to store and use the required credential, refresh or renew it where supported and permitted, relay authorized requests, and maintain the connection within its scope. This permission does not extend to credentials that a provider requires to remain within its own authentication flow. Depending on your settings, a personal connection can be available across your workspaces; a team-managed connection can be used in applicable team workspaces.
-
-An encrypted credential may still be decryptable by authorized Benchyard systems. Some supported credentials are applied through a credential intermediary; others may be available to processes in the workspace. An agent can act using an authorized credential even when it cannot read the secret itself. Do not connect an account whose access exceeds what you are prepared to authorize.
-
-Remove connections you no longer need. To end access conclusively after compromise, revoke or rotate the credential at its issuer as well. Removing a connection does not reverse completed actions, delete all historical copies, or cancel requests already accepted by another service.
-
-### Provider-controlled authentication
-
-Some providers require users to sign in through an unmodified official agent, keep particular authentication options available, and pay the provider directly. Where those requirements apply, they control the integration. A provider's permission for native sign-in does not authorize Benchyard to collect or manage subscription credentials through a separate login service, pool entitlements, or resell the resulting usage. Credentials written by an official agent inside your workspace remain subject to the provider's restrictions and the workspace security and retention practices described in our Privacy Policy.
-
-## 3. Data sent to providers and tools
-
-An integration may receive prompts, code, repository context, file contents, outputs, attachments, environment information, command results, and other data needed by the tool or agent. It may access more context than the text in your latest message. Custom endpoints and plugins can route data to additional recipients.
-
-Your provider agreement and settings determine the provider's processing, including retention, training, human review, international transfers, and any enterprise protections. A "bring your own key" connection is not a promise of direct-only routing, no training, or zero retention. Where the provider offers a privacy setting, you are responsible for selecting the appropriate setting; Benchyard does not represent that a setting is automatically enforced unless expressly documented for that integration.
-
-Where you independently contract with a provider and direct us to connect it, its separate processing is governed by that arrangement. Where Benchyard contracts with a provider to perform processing on our behalf, our obligations under the DPA and applicable law continue. We do not classify every external AI provider as independent merely to avoid subprocessor obligations.
-
-## 4. Tools and execution
-
-MCP servers, plugins, skills, and scripts may execute code locally or remotely and can access files, credentials, and network destinations within their permissions. Review the source, scope, and destination before enabling them. A team-supplied tool or rule is not automatically verified by Benchyard.
-
-Permission modes vary by agent. Some actions may proceed without individual approval, particularly in an automatic mode or a schedule. Content retrieved from repositories, websites, or tools can contain instructions that misdirect an agent. Use appropriate access limits, review, and independent safeguards.
-
-An agent action may create charges or obligations with third parties, change permissions, delete data, push commits, or publish material. You authorize only actions within the instructions and permissions you actually grant. Nothing here excuses Benchyard from responsibility for acting outside that authority.
-
-## 5. Output rights and review
-
-Third-party output terms and relevant open-source licenses continue to apply. Benchyard transfers only rights it holds and does not guarantee exclusivity, copyright protection, license compliance, accuracy, or freedom from vulnerabilities. Inspect code, dependencies, licenses, and test results before use. Do not treat AI output as a guarantee or as professional advice.
-
-## 6. Fees and availability
-
-Provider subscription and API fees are separate from Benchyard infrastructure fees. A separately offered service may include provider usage only under an expressly authorized provider arrangement and a clear order; this does not change applicable provider-controlled authentication and billing conditions. Token and price figures shown by Benchyard may be estimates or agent-reported values; the provider's applicable billing records govern its own charges, subject to your rights to dispute them.
-
-Providers may change models, limits, authentication, policies, supported regions, and availability. We may adapt, restrict, or discontinue affected integrations and will provide notice where practicable. Refund rights for the Benchyard service remain governed by its Billing and Refund Policy and mandatory law. You do not waive rights against Benchyard merely because a third party is involved.
+- 您需自行持有或通过所属团队合法获取上述智能体或模型服务商的 API Key 或账号授权，并遵守其服务条款、用量限制及适用法律法规。
+- 当智能体在工作区内执行代码生成或对话时，您输入的上下文将通过您配置的凭据直接发送至对应模型服务商。各模型服务商的生成式人工智能服务合规备案、数据留存政策与输出质量由该服务商独立负责。
+- **人工审核义务**：人工智能生成的源代码、脚本、配置与文档可能存在逻辑错误、安全漏洞或开源许可证冲突。在将任何输出合入代码库或部署至生产环境前，请务必通过审查与自动化测试进行验证。

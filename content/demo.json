@@ -5,9 +5,9 @@
   },
   "prompt": "Add a status filter to the issue board and test it.",
   "agent": {
-    "id": "codex",
-    "name": "Codex",
-    "model": "GPT-6-Astra",
+    "id": "cursor",
+    "name": "Cursor",
+    "model": "Auto",
     "mode": "Ask first"
   },
   "replies": [

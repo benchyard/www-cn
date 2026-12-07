@@ -1,33 +1,31 @@
-# Benchyard Copyright and Complaints Policy
+# 侵权投诉与违法不良信息举报指引
 
-Version: 0.2 | Last updated: October 10, 2026
+版本：v1.0 ｜ 更新日期：2026 年 12 月 6 日
 
-Benchyard respects intellectual-property rights and reviews substantiated complaints about content or conduct on the Service. Send reports to [hello@benchyard.com](mailto:hello@benchyard.com), using "Copyright complaint," "Abuse report," or "Privacy request" in the subject as appropriate.
+**湃韵科技（北京）有限公司**尊重知识产权，严格履行互联网信息服务提供者主体责任，畅通侵权投诉、安全漏洞上报与违法不良信息举报通道。
 
-## 1. Reporting infringement
+## 1. 受理范围
 
-A copyright complaint should include:
+- 涉嫌侵犯著作权、商标权、专利权或商业秘密的投诉；
+- 涉嫌侵犯个人隐私权、名誉权等合法民事权益的投诉；
+- 涉嫌利用本平台开展网络攻击、诈骗、违法信息传播等违反[《合理使用规范》](/legal/acceptable-use/)的行为举报；
+- 平台安全漏洞披露与应急响应报告。
 
-1. Your name and contact details, and whether you own the rights or are authorized to act for the owner.
-2. Identification of the protected work and the right you believe has been infringed.
-3. Enough information to locate the material, such as a URL or resource identifier and relevant time. Do not obtain unauthorized access to collect evidence.
-4. Why you believe the use is unauthorized, taking account of licenses and applicable exceptions.
-5. A statement that the report is accurate to the best of your knowledge, and your physical or electronic signature.
+## 2. 投诉与举报材料要求
 
-For a trademark or other rights complaint, identify the relevant right, jurisdiction, material, and supporting facts. For abuse or security reports, explain the conduct and its impact. Do not send passwords, private keys, or unnecessary personal information.
+依据《中华人民共和国民法典》及相关规定，提交正式侵权通知或举报时请尽量提供以下材料并发送至 `ops@benchyard.cn`：
+- 投诉人或举报人的真实姓名/企业名称及有效联系方式（电子邮箱与联系电话）；
+- 权利归属的初步证明材料（如著作权登记证书、营业执照、授权委托书等，适用于侵权投诉）；
+- 构成侵权或违法行为的具体事实说明、涉事链接/订单号/时间节点及必要截图证据；
+- 投诉人对所提供材料真实性、合法性的声明。
 
-## 2. Review and response
+## 3. 处理流程与时限
 
-We may request clarification, investigate relevant material, preserve evidence where justified, and restrict or remove content or access where appropriate. A report does not by itself establish infringement. We consider relevant permissions and legal exceptions and limit content access to what is needed for the review.
+- 我们将在收到有效通知或举报后的 **24 小时内**启动核查，一般投诉在 **3 个工作日**内反馈初步处理结果，复杂情形不超过 **15 个工作日**。
+- 经核实确属侵权或违法违规的，我们将依法立即采取断开链接、停止相关工作区、冻结账号等必要措施，并保留向主管部门报告的权利。
 
-Where lawful and appropriate, we notify the affected user and explain the action. We may share relevant parts of a complaint, including the reporter's contact information, so the user can respond. Tell us about a specific confidentiality or safety concern when reporting; we cannot guarantee anonymity where disclosure is necessary or legally required.
+## 4. 国家官方举报渠道
 
-## 3. Requests for reconsideration
-
-If you believe material or access was restricted by mistake, contact hello@benchyard.com with the subject "Complaint appeal." Identify the action, explain your authority to use the material, and provide relevant evidence. We will review the available information and communicate the result where permitted.
-
-We may restore access after resolving a mistake, but a separate lawful reason for restriction may remain. We may terminate repeat infringers in appropriate circumstances and take proportionate action on other substantiated violations under the [Terms of Service](terms-of-service.md) and [Acceptable Use Policy](acceptable-use-policy.md).
-
-## 4. Statutory procedures
-
-This page provides a general complaint and review channel. It does not identify a registered United States DMCA agent or represent that Benchyard has qualified for a statutory safe harbor. Mandatory notice, court-order, and other legal procedures continue to apply where applicable; this policy does not replace them or limit anyone's legal rights.
+如您发现互联网违法和不良信息，除联系我们外，亦可直接向中央网信办举报中心提交举报：
+- 中央网信办（国家互联网信息办公室）违法和不良信息举报中心：[https://www.12377.cn/](https://www.12377.cn/)
+- 工业和信息化部 ICP/IP 地址/域名信息备案管理系统：[https://beian.miit.gov.cn/](https://beian.miit.gov.cn/)

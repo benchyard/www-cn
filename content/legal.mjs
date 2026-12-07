@@ -1,13 +1,11 @@
 // Customer policies published at /legal/<slug>/.
-// The wording is the version 0.2 set (10 October 2026). The launch checklist
-// and research memorandum stay internal and are not pages on this site.
 export const policies = [
   {
     slug: "terms",
     file: "terms-of-service.md",
     label: "Terms of Service",
     description:
-      "The terms that govern use of Benchyard's hosted application, website, and client tools, including accounts, content, and fees.",
+      "The terms that govern use of Benchyard's hosted application, website, and client tools operated by 湃韵科技（北京）有限公司.",
   },
   {
     slug: "privacy",
@@ -28,14 +26,14 @@ export const policies = [
     file: "ai-and-third-party-terms.md",
     label: "AI Services",
     description:
-      "Terms for coding agents, model services, tools, plugins, repositories, and other external services used through Benchyard.",
+      "Terms for Cursor, Kimi, GLM, DeepSeek and other external tools, plugins, and repositories used through Benchyard.",
   },
   {
     slug: "billing",
     file: "billing-and-refund-policy.md",
     label: "Billing",
     description:
-      "How a disclosed Benchyard purchase works, what credits pay for, and how cancellation and refunds are handled.",
+      "How Benchyard credits, team seats, payment methods, and refunds work.",
   },
   {
     slug: "cookies",
@@ -50,26 +48,5 @@ export const policies = [
     label: "Copyright",
     description:
       "How to report copyright infringement, abuse, or a privacy concern, and how Benchyard reviews the report.",
-  },
-  {
-    slug: "collection-notice",
-    file: "personal-information-collection-notice.md",
-    label: "Collection Notice",
-    description:
-      "What Benchyard collects on account, feedback, and payment forms, why it is needed, and who can receive it.",
-  },
-  {
-    slug: "dpa",
-    file: "data-processing-addendum.md",
-    label: "Data Processing",
-    description:
-      "Contract template for customer personal data. It applies only when an order names both parties and the schedules are complete.",
-  },
-  {
-    slug: "subprocessors",
-    file: "subprocessors.md",
-    label: "Subprocessors",
-    description:
-      "How Benchyard distinguishes its own providers from services a customer chooses. The production inventory is not yet an active list.",
   },
 ];

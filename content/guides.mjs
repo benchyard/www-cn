@@ -1,14 +1,14 @@
-export const reviewed = "2026-10-11";
+export const reviewed = "2026-12-07";
 export const transcript = [
   [
     "1",
     "A task is sent.",
-    "In the issue-board workspace, Alice asks Codex to add a status filter to a fictional issue board and test it. The session is in Ask first mode.",
+    "In the issue-board workspace, Alice asks Cursor to add a status filter to a fictional issue board and test it. The session is in Ask first mode.",
   ],
   [
     "2",
     "The agent edits three files.",
-    "Codex changes three files. Each edit appears in the conversation and under Changes, where you can see exactly what changed.",
+    "Cursor changes three files. Each edit appears in the conversation and under Changes, where you can see exactly what changed.",
   ],
   [
     "3",
@@ -46,7 +46,7 @@ export const guides = [
           "Registration is open. Choose Sign up, enter your email and follow the link in your inbox to create your account. If a friend shared a referral link, open it before signing up. Available environments depend on your account.",
           "Eligible new accounts receive 3 trial credits after email confirmation, valid for 7 days from the grant. A friend's referral link adds 2 credits, valid for 30 days. Confirm your email within 7 days of creating the account to qualify; these rewards are once per account and email address. Billing shows your credits, expiry dates and any additional offers. Agent subscriptions and API usage are separate.",
         ],
-        link: ["https://console.benchyard.com/register", "Sign up"],
+        link: ["https://console.benchyard.cn/register", "Sign up"],
       },
       {
         id: "connect",
@@ -102,7 +102,7 @@ export const guides = [
     slug: "agents",
     title: "Agents in Benchyard",
     description:
-      "Compare supported sign-ins, approvals and steering for Claude Code, Codex, Cursor, Gemini CLI and Kimi in Benchyard.",
+      "Compare supported sign-ins, approvals and steering for Cursor, Kimi, GLM and DeepSeek in Benchyard.",
     lead: "Benchyard gives your supported agents persistent cloud workspaces. The agents share one interface, but each signs in its own way and can do different things.",
     sections: [
       {
@@ -118,15 +118,14 @@ export const guides = [
         title: "How do agents, models and providers differ?",
         paragraphs: [
           "An agent is the program that reads files, runs tools and carries out a coding task. A model is the AI behind it, and a provider is the company that runs the model. Supporting an agent does not mean every model it can use has been tested.",
-          "A team can send its agents' requests through a gateway of its own (a service the team runs between its agents and the provider) for Claude Code, Codex, Gemini CLI and Kimi, but not for Cursor. Whether a particular gateway and model work together is for the team to check; Benchyard does not guarantee it.",
-          "More agents and models are planned, including GLM Code and MiniMax. They are not available today.",
+          "A team can send its agents' requests through a gateway of its own (a service the team runs between its agents and the provider) for Kimi, GLM and DeepSeek, but not for Cursor. Whether a particular gateway and model work together is for the team to check; Benchyard does not guarantee it.",
         ],
       },
       {
         id: "approvals",
         title: "Do all agents use the same approval controls?",
         paragraphs: [
-          "No. Benchyard shows the approvals each agent asks for, and agents differ in what they ask. Cursor does not ask before each edit in the way Claude Code and Codex do in Ask first mode.",
+          "No. Benchyard shows the approvals each agent asks for, and agents differ in what they ask. In Ask first mode, each agent surfaces the command or edit approvals its runtime supports.",
           "A session's mode is Ask first, Accept edits, Full auto or Plan, where the agent has it. While an approval waits, the action that needs it does not happen. A notification opens the session, and you decide there, signed in.",
         ],
       },
@@ -134,7 +133,7 @@ export const guides = [
         id: "steering",
         title: "Can I change direction while an agent is working?",
         paragraphs: [
-          "Claude Code and Codex can take a new instruction while they work. With Cursor and Gemini CLI, steering stops the turn and sends your message.",
+          "Yes. You can queue a follow-up message while an agent is working, or steer the running turn; depending on the agent, steering either updates the current turn or stops it and sends your new instruction.",
           "One device drives a session at a time, and your other signed-in devices can watch and approve. Sending a message from another device takes the session over. Separate sessions, each with its own copy of the code if you like, keep tasks apart. Agents in different sessions work together only when you or an agent asks; see below.",
         ],
       },
@@ -142,7 +141,7 @@ export const guides = [
         id: "working-together",
         title: "Can agents work with each other?",
         paragraphs: [
-          "Yes, when you or an agent asks. Every supported agent has Benchyard's own tools in every workspace, with nothing to set up. With them an agent can send a message to another of your sessions, whichever agent runs it: a Claude Code session can ask a Codex session to check something, and the other way round. The message arrives in that session, says which session sent it and how to answer, and waits behind whatever that session is doing.",
+          "Yes, when you or an agent asks. Every supported agent has Benchyard's own tools in every workspace, with nothing to set up. With them an agent can send a message to another of your sessions, whichever agent runs it: a Cursor session can ask a DeepSeek or Kimi session to check something, and the other way round. The message arrives in that session, says which session sent it and how to answer, and waits behind whatever that session is doing.",
           "An agent can also read the last messages of another session without interrupting it, and start a new session with a task. In the same workspace it can ask for the answer to come back to it when the new session has finished.",
           "This reaches only your sessions in the same space: your personal workspaces, or the workspaces of one team. If the other session's workspace is stopped, starting it spends credits, so the agent asks you first. A message to a session that asks before more than the sender does goes only with your approval.",
         ],
@@ -153,7 +152,7 @@ export const guides = [
         shots: [
           [
             "agent-question",
-            "A Claude Code session in Full auto asking which database the reporting service should use, with PostgreSQL and SQLite to choose from.",
+            "An agent session in Full auto asking which database the reporting service should use, with PostgreSQL and SQLite to choose from.",
           ],
           [
             "agent-secret",
@@ -171,27 +170,25 @@ export const guides = [
         id: "session-controls",
         title: "What can I do with a session?",
         table: {
-          head: ["Feature", "Claude Code", "Codex", "Cursor", "Gemini CLI"],
+          head: ["Feature", "Cursor", "Kimi", "GLM", "DeepSeek"],
           rows: [
             [
               "Go back to before a message",
-              "Yes",
-              "Yes",
+              "Last message, as a fork",
+              "Last message, as a fork",
               "Last message, as a fork",
               "Last message, as a fork",
             ],
             ["Fork from a message", "Yes", "Yes", "Yes", "Yes"],
             [
               "Steer the running turn",
-              "Yes",
-              "Yes",
+              "Stops, then sends",
+              "Stops, then sends",
               "Stops, then sends",
               "Stops, then sends",
             ],
-            ["Effort and compacting", "Yes", "Yes", "No", "No"],
-            ["How full the context is", "Yes", "Yes", "No", "No"],
-            ["Side questions (/btw)", "Yes", "No", "No", "No"],
-            ["Plan usage in Settings", "Yes", "Yes", "Yes", "No"],
+            ["Model selection", "Yes", "Yes", "Yes", "Yes"],
+            ["Credential keeper protection", "Yes", "Yes", "Yes", "Yes"],
           ],
         },
         paragraphs: [
@@ -202,8 +199,8 @@ export const guides = [
         id: "credentials",
         title: "Where do the credentials come from?",
         paragraphs: [
-          "Use your own subscription or API key for the agent, or a sign-in your team provides. Benchyard does not include an agent subscription. For a Claude, ChatGPT or Cursor subscription, Settings, Agent accounts shows how much of your plan you have used, as of the last time an agent used that sign-in.",
-          "Agent sign-ins for Claude Code, Codex and Cursor, API keys for the services Benchyard knows, and secrets you tie to a service's address are held by credential keepers outside the workspace, so the agent uses them without seeing them. They are stored encrypted. Benchyard is not end-to-end encrypted; the security guide says what that means before you choose how to provide secrets.",
+          "Use your own subscription or API key for the agent, or a sign-in your team provides. Benchyard does not include an agent subscription.",
+          "Agent sign-ins for Cursor, Kimi, GLM and DeepSeek, API keys for the services Benchyard knows, and secrets you tie to a service's address are held by credential keepers outside the workspace, so the agent uses them without seeing them. They are stored encrypted. Benchyard is not end-to-end encrypted; the security guide says what that means before you choose how to provide secrets.",
         ],
         link: ["/guides/security/", "Read the security and credentials guide"],
       },
@@ -233,7 +230,7 @@ export const guides = [
           "Each session has its own agent and model selection from the options available to your account. Multiple sessions can work in one workspace. Choose a separate Git worktree when they should edit independent copies; merging their branches remains up to you or an agent.",
           "Continue with another agent starts a new session in the same workspace. With your first message, the new agent receives a record of the old session's messages, answers and tool calls. Tool results may be clipped, and long conversations keep the beginning and most recent portion, up to about 60,000 characters. The original session stays as it was. This transfers a conversation record, not the other model's internal state.",
           "Move to another workspace continues the same session with the same agent, its saved record and timeline. Wait for the task to finish or stop it, and start the destination workspace first. Project files and Git worktrees are not copied: prepare the project in the destination, for example on the same branch. Resumption depends on the agent's saved record and support for it.",
-          "Fork from here creates a new session from a point in the conversation, keeping the original. It uses the agent's native fork where supported, or supplies the conversation record. Files are not rolled back. You can also bring Claude Code or Codex sessions from your computer through Bring them over or Benchyard's MCP tools where available; those imports carry session records, not project files.",
+          "Fork from here creates a new session from a point in the conversation, keeping the original. It uses the agent's native fork where supported, or supplies the conversation record. Files are not rolled back. You can also bring local sessions from your computer into a workspace where available; those imports carry session records, not project files.",
         ],
         link: ["/#workspace-context", "Explore session workflows"],
       },
@@ -242,7 +239,7 @@ export const guides = [
         title: "How do I schedule, guide and recover ongoing work?",
         paragraphs: [
           "A schedule combines a workspace, agent, optional model, prompt, permission mode and timing. Choose hourly, daily, weekdays, weekly or a cron expression. Each run creates an ordinary session you can read and continue; it can start in a selected folder or a new Git worktree. A stopped workspace starts for the run, and the option to stop it afterwards waits for the workspace to become quiet.",
-          "Queue holds your next message until the current turn ends. Steer sends a correction into the running turn: Claude Code and Codex can accept it without stopping; other supported paths may interrupt and resend. You can inspect running commands and stop them, and review approval requests before allowing an action.",
+          "Queue holds your next message until the current turn ends. Steer sends a correction into the running turn, interrupting and resending where the agent requires it. You can inspect running commands and stop them, and review approval requests before allowing an action.",
           "Check results through Ports and available browser previews, or a desktop on types that include one. Container workspaces include rootless Podman with docker commands and compose; machine workspaces with sudo can use Docker.",
           "Where supported, take a snapshot by hand or enable daily snapshots. Restoring replaces the workspace's disk state and returns its session history to that point; later history is removed from view. Benchyard saves the present state first so the rollback can be undone. Creating a new workspace from a snapshot copies the disk files, not the original session history, and stays on the same platform.",
         ],
@@ -429,7 +426,7 @@ export const guides = [
         title: "What do credential keepers protect?",
         paragraphs: [
           "An agent needs your sign-ins and keys to do its work, but it does not need to see them. For a protected credential the workspace gets a stand-in. A credential keeper outside the workspace holds the real value and adds it only to requests for the service that credential belongs to. The agent can use the credential at that service while the workspace runs, without ever having its value.",
-          "Protected this way: your subscription sign-in for Claude Code, Codex or Cursor; your own API key for a service Benchyard knows; a secret you tie to a service's address; a team's key, unless the team sends it through a gateway of its own; and the access token you use for GitHub or GitLab.",
+          "Protected this way: your sign-ins for Cursor, Kimi, GLM and DeepSeek; your own API key for a service Benchyard knows; a secret you tie to a service's address; a team's key, unless the team sends it through a gateway of its own; and the access token you use for GitHub or GitLab.",
           "Not protected: a secret that is not tied to a service's address; a team's key that goes through the team's own gateway; access keys for cloud accounts, private keys and database passwords; and anything saved in a file in the workspace. An agent can read all of these.",
           "Two more limits. Some programs do not send their requests by way of the keeper, and a protected credential does not work in them. And a service that repeats back what it is sent would show the value to whoever asked.",
         ],
@@ -489,7 +486,7 @@ export const guides = [
         paragraphs: [
           "This page describes how the product behaves. It is not a certification, an uptime agreement or a statement of compliance. Contact us to discuss your requirements before requesting access.",
         ],
-        link: ["mailto:hello@benchyard.com", "Discuss your requirements"],
+        link: ["mailto:ops@benchyard.cn", "Discuss your requirements"],
       },
     ],
   },

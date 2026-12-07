@@ -3,9 +3,10 @@
 // and code. A construct it does not know fails the build.
 import { policies } from "../content/legal.mjs";
 
-const routes = new Map(
-  policies.map((policy) => [policy.file, `/legal/${policy.slug}/`]),
-);
+const routes = new Map([
+  ...policies.map((policy) => [policy.file, `/legal/${policy.slug}/`]),
+  ...policies.map((policy) => [`/legal/${policy.slug}/`, `/legal/${policy.slug}/`]),
+]);
 const esc = (s) =>
   String(s)
     .replaceAll("&", "&amp;")
@@ -16,8 +17,7 @@ const esc = (s) =>
 function href(target, file) {
   if (target.startsWith("mailto:") || target.startsWith("https://"))
     return target;
-  const name = target.split("/").pop();
-  const path = routes.get(name);
+  const path = routes.get(target) ?? routes.get(target.split("/").pop());
   if (!path)
     throw new Error(`${file} links to ${target}, which is not a legal page`);
   return path;

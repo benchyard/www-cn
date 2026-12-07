@@ -1,43 +1,35 @@
-# Benchyard Acceptable Use Policy
+# Benchyard 合理使用规范
 
-Version: 0.2 | Last updated: October 10, 2026
+版本：v1.0 ｜ 更新日期：2026 年 12 月 6 日
 
-This Policy is part of the [Terms of Service](terms-of-service.md). It applies to activity you initiate or authorize through Benchyard, including agents, terminals, scheduled jobs, connected machines, tools, and network traffic.
+为保障云端工作区平台安全稳定运行，并严格遵守《中华人民共和国网络安全法》《互联网信息服务管理办法》及国家网信部门相关规定，所有使用 Benchyard （含云端工作区、智能体、终端、预览环境及自有机器接入）的个人和企业用户必须遵守本规范。
 
-## 1. Lawful and authorized use
+## 1. 严禁违法违规内容
 
-Use Benchyard only for lawful activity and only on systems, accounts, data, and resources you are authorized to access. Obtain required permissions before processing another person's data or intellectual property. Follow applicable sanctions, export controls, and provider eligibility rules. Benchyard access does not override a connected provider's location, ownership, account, or usage restrictions.
+您不得利用本服务制作、复制、发布、存储或传播含有下列内容的信息：
+- 反对宪法所确定的基本原则的；
+- 危害国家安全，泄露国家秘密，颠覆国家政权，破坏国家统一的；
+- 损害国家荣誉和利益的；
+- 煽动民族仇恨、民族歧视，破坏民族团结的；
+- 破坏国家宗教政策，宣扬邪教和封建迷信的；
+- 散布谣言，扰乱经济秩序和社会秩序的；
+- 散布淫秽、色情、赌博、暴力、凶杀、恐怖或者教唆犯罪的；
+- 侮辱或者诽谤他人，侵害他人名誉、隐私和其他合法权益的；
+- 法律、行政法规禁止的其他内容。
 
-## 2. Prohibited conduct
+## 2. 严禁危害网络安全与滥用算力
 
-You must not use the Service to:
+您不得直接或通过 AI 智能体、定时任务、脚本从事以下行为：
+- **网络攻击与未授权渗透**：对任何第三方主机、网站或内网系统实施端口扫描、漏洞利用、DDoS 攻击、暴力破解、钓鱼欺诈或木马传播；
+- **规避隔离与越权探测**：试图探测、攻击或绕过平台工作区隔离边界、系统控制面、内部网络或凭据保护机制；
+- **加密货币挖矿与恶意资源占用**：运行任何虚拟货币挖矿程序、流量代理中继（开放代理/转发节点）、大规模恶意爬虫或垃圾邮件群发；
+- **规避计费与转售滥用**：通过虚假注册套取试用额度，或未经授权将平台工作区算力转售给第三方。
 
-- Steal credentials or data, gain unauthorized access, bypass another user's permissions, or exploit another person's infrastructure without authorization.
-- Develop, deploy, or operate malware, ransomware, botnets, credential-stealing tools, denial-of-service attacks, or other capabilities for harmful or unauthorized activity.
-- Send spam, run phishing or fraudulent impersonation campaigns, distribute scams, or evade abuse-prevention measures.
-- Infringe intellectual-property, confidentiality, publicity, or privacy rights, or unlawfully disclose personal data, including doxxing.
-- Create, distribute, or facilitate child sexual abuse material, exploitation of children, credible threats of violence, trafficking, or other illegal exploitation.
-- Facilitate unlawful discrimination, persecution, prohibited surveillance, or consequential automated decisions about people without required legal safeguards and meaningful human oversight.
-- Operate a safety-critical system in a manner where an agent's error could reasonably result in serious physical harm, without an expressly agreed and appropriately controlled use case.
-- Escape a workspace boundary, access another customer's data, interfere with the Benchyard control plane, or disable or falsify resource metering, audit, or security controls.
-- Evade limits, payment obligations, suspensions, or geographic restrictions through multiple accounts, account sharing, proxying, or misrepresentation.
-- Pool or resell personal model-provider subscriptions, transfer provider credentials unlawfully, or represent access as provider-approved when it is not.
-- Run unauthorized cryptocurrency mining, a public open proxy or anonymizing relay, unsolicited bulk scanning, or another workload outside the permitted purpose or disclosed resource limits.
+## 3. 违规处置措施
 
-Installing legitimate security tools, testing your own software, or conducting research with valid authorization is not prohibited merely because similar techniques can be misused. Testing Benchyard's infrastructure requires our prior written authorization unless expressly permitted by a published vulnerability-disclosure program or applicable law.
+如系统监测或经举报核实存在违反本规范的行为，湃韵科技（北京）有限公司有权视情节轻重采取以下一项或多项措施：
+- 立即限制受影响工作区的公网出站流量或强制休眠/停止工作区；
+- 暂停或终止违规账号及关联团队的访问权限；
+- 依法保存相关操作日志与证据记录，并在法律要求时向网信部门或公安机关报告。
 
-## 3. Sensitive data and credentials
-
-Do not place regulated health records, payment-card authentication data, classified material, or other specially regulated data into the Service unless an appropriate written agreement and safeguards are in place. Use secrets and credentials with the minimum permissions needed. You must not place another person's credentials in an agent session without authority or invite an agent to disclose credentials to an unauthorized recipient.
-
-## 4. Resource and agent controls
-
-Remain within the machine, storage, network, concurrency, and account limits disclosed for your service. Automated activity must have a legitimate purpose. Stop schedules and background tasks you no longer need. Review permissions before allowing an agent to edit, execute, publish, deploy, or communicate externally. A feature allowing privileged execution does not authorize interference with infrastructure belonging to us or another customer.
-
-## 5. Reports and enforcement
-
-Report suspected abuse or a security issue to hello@benchyard.com. Include a resource identifier, relevant time, a description, and evidence you are entitled to share. Do not send passwords, private keys, or unnecessary personal data. Copyright reports follow the [Copyright and Complaints Policy](copyright-and-complaints-policy.md).
-
-We may investigate credible reports and take proportionate measures, including warning you, restricting a connection or workload, removing prohibited material, or suspending or terminating access. We may preserve relevant evidence where legally justified. We limit access to content to what is reasonably necessary for the investigation and applicable obligations; we do not promise comprehensive monitoring of every task.
-
-Where practicable, we will explain the action and provide an opportunity to correct an issue. Immediate action may be needed for ongoing harm, serious security risk, or legal requirements. You may seek review by contacting hello@benchyard.com. We will assess the relevant facts and applicable permissions, including authorization for legitimate security research.
+如您认为处置存在误判，请通过 `ops@benchyard.cn` 提交申诉说明，我们将及时复核。

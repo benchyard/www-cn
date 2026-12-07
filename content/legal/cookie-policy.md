@@ -1,36 +1,22 @@
-# Benchyard Cookie Policy
+# Cookie 与本地存储政策
 
-Version: 0.2 | Last updated: October 10, 2026
+版本：v1.0 ｜ 更新日期：2026 年 12 月 6 日
 
-Benchyard uses cookies and similar browser technologies as described below. See the [Privacy Policy](privacy-policy.md) for broader processing and contact information.
+为保障 `benchyard.cn` 官网及 `console.benchyard.cn` 控制台的正常登录、安全防护与界面体验，我们仅使用实现核心功能所必需的 Cookie 与浏览器本地存储（LocalStorage / SessionStorage）。
 
-## 1. Website and application
+## 1. 我们使用的必要存储类型
 
-We do not use advertising trackers on our marketing site. Hosting and network services may process IP addresses and request metadata to deliver and protect the site. External payment and provider pages have their own storage practices.
+| 存储类型 | 用途说明 | 是否必需 |
+| --- | --- | --- |
+| 身份会话 Cookie（`HttpOnly` / `Secure`） | 维持您在 `console.benchyard.cn` 及私有工作区预览域的登录状态，防止跨站请求伪造（CSRF） | 必需 |
+| 安全与设备状态存储 | 记录双重认证、设备审批及推送通知订阅状态 | 必需 |
+| 界面偏好存储 | 记住您的语言选择（简体中文/英文等）、浅色或深色主题及工作区视图布局 | 功能必需 |
 
-The Benchyard application uses cookies to maintain sign-in and recognize a device, and browser storage for requested preferences and interface state. Preview applications can set their own cookies on their separate origins. An enabled payment component or external provider page may use its own storage under that provider's notice.
+## 2. 不使用第三方广告追踪
 
-## 2. Application inventory
+- 本官网（`benchyard.cn`）与控制台均**不加载任何第三方广告 Cookie、跨站画像脚本或海外统计追踪器**。
+- 所有字体、图标与脚本资源均由境内自有服务器托管。
 
-The names below describe the current HTTPS application implementation. Browser controls, revocation, and production settings may shorten the stated maximums.
+## 3. 管理与清除
 
-| Technology or name                                                                                                                             | Purpose                                                                                                | Current lifetime                                                                                                           |
-| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `__Host-benchyard_login` cookie                                                                                                                | Authenticate a browser's account session                                                               | Up to 30 days; invalidated earlier on relevant sign-out or security actions                                                |
-| `__Host-benchyard_device` cookie                                                                                                               | Associate the browser with a known device                                                              | Browser expiry up to 5 years; clearing browser data removes it. This is not a promise of a five-year authenticated session |
-| `__Host-benchyard_approved` cookie                                                                                                             | Remember that a browser was approved under account device-security controls                            | Browser expiry up to 5 years; approval can end earlier through revocation or security settings                             |
-| `__Host-benchyard_preview` cookie                                                                                                              | Authenticate access to one workspace preview origin                                                    | Up to 12 hours; associated account-session revocation also ends access                                                     |
-| `benchyard.lang`, `benchyard.theme`, and related preference storage                                                                            | Remember requested language and appearance                                                             | Until replaced or cleared; no fixed browser expiry                                                                         |
-| Local-storage keys beginning `benchyard.auth.`, `benchyard.folders.`, `benchyard.cache.`, `benchyard.sidebar.ws.`, and account interface state | Remember connection status, recent folders, and interface information                                  | Until updated or cleared; designated account caches are removed on sign-out                                                |
-| Session storage                                                                                                                                | Prevent repeated preview redirects, remember temporary interface decisions, and manage reload behavior | Normally until the browser tab/session ends or the app clears it                                                           |
-| Service worker registration and push permission                                                                                                | Receive enabled push notifications and open the relevant session                                       | Until removed, revoked, or replaced; the current worker is not an offline cache of workspace contents                      |
-
-This table covers Benchyard application storage. Payment components, separately hosted previews, and provider sign-in pages may use additional storage described in their own notices. Contact hello@benchyard.com for questions about a specific cookie or provider. A third-party notice does not replace any choice we must obtain for technologies embedded on our own pages.
-
-## 3. Choices
-
-You can delete or block cookies and site storage through your browser, change supported preferences in the app, and revoke notifications through browser or operating-system settings. Blocking authentication cookies will prevent sign-in or preview access. Clearing storage may remove preferences and device recognition and require you to sign in again.
-
-Necessary technologies support functions you request. Where a technology is not covered by an applicable exemption, we will obtain the required choice before using it. Device recognition does not extend the lifetime of your account session, and you can remove an approved device through the available security controls.
-
-We do not rely on continued browsing as consent to advertising or optional tracking. If optional analytics or advertising is introduced, we will update this inventory and provide any required prior consent and withdrawal controls. Contact hello@benchyard.com about storage or privacy choices.
+您可通过浏览器设置随时查看、清理或禁用 Cookie。请注意，禁用控制台的必要身份会话 Cookie 将导致无法保持登录状态或打开私有预览页面。

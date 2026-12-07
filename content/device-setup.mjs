@@ -10,8 +10,8 @@ export const deviceSetup = [
     steps: [
       [
         "Open the console in Safari",
-        "Sign in at console.benchyard.com. Add the console, not this marketing website.",
-        "Safari · console.benchyard.com",
+        "Sign in at console.benchyard.cn. Add the console, not this marketing website.",
+        "Safari · console.benchyard.cn",
       ],
       [
         "Add to Dock",
@@ -44,8 +44,8 @@ export const deviceSetup = [
     steps: [
       [
         "Open the console in Safari",
-        "Sign in at console.benchyard.com on your iPhone.",
-        "Safari · console.benchyard.com",
+        "Sign in at console.benchyard.cn on your iPhone.",
+        "Safari · console.benchyard.cn",
       ],
       [
         "Add to Home Screen",

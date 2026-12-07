@@ -120,10 +120,10 @@ function diffRows(diff) {
 }
 
 const sessions = [
-  ["codex", "Add a status filter", true],
-  ["gemini", "Outline the onboarding guide"],
-  ["cursor", "Check keyboard navigation"],
-  ["claude", "Review API error handling"],
+  ["cursor", "Add a status filter", true],
+  ["kimi", "Outline the onboarding guide"],
+  ["glm", "Check keyboard navigation"],
+  ["deepseek", "Review API error handling"],
 ];
 const paragraphs = (text) => {
   const lines = text.split("\n").filter(Boolean);
@@ -171,7 +171,7 @@ export function demo(boardHref) {
   return `<div class="rp" data-replay data-dock="changes" data-view="chat" data-board="${boardHref}">
  <div class="rp-window" role="group" aria-label="Replay of a Benchyard session with demo data">
   <div class="rp-side" aria-hidden="true"><p class="rp-who"><span class="rp-avatar">A</span><span><b>alice</b><small>Benchyard</small></span>${icons.bell}</p><p class="rp-search">${icons.search}Search sessions</p><p class="rp-new">${icons.edit}New session</p><p class="rp-page">${icons.clock}Schedules</p><p class="rp-page">${icons.book}Rules, skills &amp; tools</p><p class="rp-page">${icons.key}Secrets</p><p class="rp-label">Workspaces</p><p class="rp-ws">issue-board<i></i></p><ul>${sessions.map(([agent, title, current]) => `<li${current ? ' class="rp-current"' : ""}>${agentMark(agent)}<span>${title}</span></li>`).join("")}</ul></div>
-  <div class="rp-head"><span class="rp-agent">${agentMark("codex")}</span><div><p class="rp-title">Add a status filter</p></div><span class="rp-pill" data-pill data-kind="idle">Idle</span></div>
+  <div class="rp-head"><span class="rp-agent">${agentMark("cursor")}</span><div><p class="rp-title">Add a status filter</p></div><span class="rp-pill" data-pill data-kind="idle">Idle</span></div>
   <div class="rp-tabs" role="tablist" aria-label="Parts of the session">${tabs}</div>
   <div class="rp-chat" id="rp-panel-chat" role="tabpanel" aria-labelledby="rp-tab-chat">
    <div class="rp-scroll" data-scroll>

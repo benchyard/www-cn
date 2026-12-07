@@ -166,13 +166,13 @@ export default {
       "Review the changes",
       "See exactly what the agent changed in each file, beside the conversation, while it waits for your decision.",
       "session-approval",
-      "Codex session with three changed files, a readable filter diff and a test command awaiting approval.",
+      "Agent session with three changed files, a readable filter diff and a test command awaiting approval.",
     ],
     [
       "See what ran",
       "The command you approved, its output and the agent's summary stay in the session.",
       "session-done",
-      "Completed Codex task with the output of the approved test command and three file changes.",
+      "Completed agent task with the output of the approved test command and three file changes.",
     ],
     [
       "Open the running app",
@@ -196,9 +196,9 @@ export default {
   workspace: {
     continuity: {
       title: "Bring your local sessions. Continue in Benchyard.",
-      lead: "Paste one prompt into Claude Code or Codex on your computer. It lists your sessions and sends the ones you pick, with their conversation records, to a workspace, where you pick up the work.",
+      lead: "Bring existing sessions from your computer into a cloud workspace with their conversation records, and pick up right where you left off.",
       local: "Your computer",
-      localDetail: "Claude Code / Codex",
+      localDetail: "Local agent sessions",
       transfer: "Bring them over",
       record: "Conversation + agent record",
       cloud: "Benchyard workspace",
@@ -379,40 +379,28 @@ export default {
   },
   agents: {
     title: "Bring your agents into one workspace.",
-    lead: "Start with the agent you use today. Explore supported agents and upcoming integrations. Each supported agent keeps its own sign-in requirements and capabilities.",
+    lead: "Start with the agent you use today. Each supported agent keeps its own sign-in requirements and capabilities.",
     future:
-      "More agent and model integrations are planned, including GLM Code and MiniMax. Tell us what you would like to use. Availability will be documented as each integration is verified.",
-    inProgress: [["deepseek", "DeepSeek Harness"]],
-    planned: [
-      ["glm", "GLM Code"],
-      ["minimax", "MiniMax"],
-    ],
+      "More agent and model integrations are planned. Tell us what you would like to use. Availability will be documented as each integration is verified.",
+    inProgress: [],
+    planned: [],
     items: [
-      ["claude", "Claude Code", "Connect a Claude subscription or an API key."],
-      [
-        "codex",
-        "Codex",
-        "Sign in to ChatGPT with a one-time code where your account allows it, or use an API key.",
-      ],
       [
         "cursor",
         "Cursor",
         "Connect a Cursor account or an API key. Account sign-in may need renewing after about 60 days.",
       ],
-      [
-        "gemini",
-        "Gemini CLI",
-        "Connect with an API key. Subscription sign-in is not supported here.",
-      ],
       ["kimi", "Kimi", "Connect with a Kimi For Coding or Moonshot API key."],
+      ["glm", "GLM", "Connect with a GLM Coding Plan or Zhipu API key."],
+      ["deepseek", "DeepSeek", "Connect with a DeepSeek API key."],
     ],
   },
   together: {
     title: "Agents that work together.",
     lead: "Your agents can use Benchyard themselves. One can send a message to another of your sessions, even one that a different agent runs, hand it a task and hear back, ask you a question, or ask to be woken when something is ready.",
-    alt: "A Codex session receiving a message from a Claude Code session in the same workspace, and answering that the four filter tests still pass.",
+    alt: "One agent session receiving a message from another session in the same workspace, and answering that the four filter tests still pass.",
     caption:
-      "A Claude Code session asked the Codex session to run the tests again. The real interface with demo data; the agents' replies are scripted.",
+      "One session asked another agent session to run the tests again. The real interface with demo data; the agents' replies are scripted.",
     items: [
       [
         "Message any of your sessions",
@@ -489,7 +477,7 @@ export default {
     items: [
       [
         "Credentials outside the workspace",
-        "Protected this way: agent sign-ins for Claude Code, Codex and Cursor, API keys for the services Benchyard knows, and any secret you tie to a service's address.",
+        "Protected this way: agent sign-ins for Cursor, Kimi, GLM and DeepSeek, API keys for the services Benchyard knows, and any secret you tie to a service's address.",
       ],
       [
         "Encrypted in storage",

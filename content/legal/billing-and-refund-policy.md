@@ -1,55 +1,28 @@
-# Benchyard Billing and Refund Policy
+# Benchyard 计费与退款政策
 
-Version: 0.2 | Last updated: October 10, 2026
+版本：v1.0 ｜ 更新日期：2026 年 12 月 6 日
 
-This Policy is part of the [Terms of Service](terms-of-service.md). It applies only to paid features that you purchase under a disclosed order or checkout. An invitation or a displayed usage figure is not itself a charge authorization.
+本政策适用于您向**湃韵科技（北京）有限公司**购买 Benchyard （`console.benchyard.cn`）点数、团队席位套餐及企业定制服务的全部交易。
 
-## 1. Purchases and payment information
+## 1. 计价单位与费率公示
 
-Before purchase, we will show the seller, currency, amount payable, credit quantity or service purchased, applicable taxes, and material conditions. We may use Airwallex or another identified payment provider. The payment provider's applicable notice and terms will be linked at checkout. We remain responsible for our contractual obligations as seller, including applicable refunds.
+- **人民币计价**：Benchyard 统一采用**人民币（CNY）**结算，当前标准兑换比例为 **1 点数 = ¥1.00**（具体价格以控制台下单页面实时展示为准）。
+- **透明计量**：工作区运行、挂起/停止状态的云盘占用、快照以及超出包含额度的公网出站流量均在控制台「账单与用量」页面实时展示小时级与日级明细。
+- **第三方模型费用独立**：您的 Benchyard 点数与团队席位费用仅涵盖云端工作区与平台协作能力，不包含 Cursor、Kimi、GLM、DeepSeek 等第三方模型或智能体服务商自身的订阅费或 Token API 费用。
 
-The standard purchase is a one-time purchase of credits for your personal Benchyard balance. This does not enroll you in automatic top-ups or a recurring subscription. Team purchases are available only through an expressly offered team order or supported purchase flow. Promotional credits, if offered, have the conditions disclosed when granted.
+## 2. 付款方式
 
-## 2. What credits pay for
+- **微信支付（扫码支付）**：支持个人与团队在控制台直接选择充值点数或套餐，系统生成微信支付官方收款二维码（有效期 2 小时），使用微信「扫一扫」付款后自动实时入账。
+- **人民币对公银行转账**：面向企业及机构客户，支持线下向湃韵科技（北京）有限公司对公银行账户汇款，财务核对回单后为您添加对应团队点数或开通企业额度。
+- **团队先用后付（信用额度）**：经双方书面确认的企业客户（如试用或框架协议客户），可开通团队信用上限并按周期对公结算。
 
-Credits are an accounting unit for using the Benchyard services described in the applicable price schedule. They are not transferable to other users or exchangeable outside Benchyard. Their legal and tax treatment depends on applicable law and is not determined merely by calling them credits.
+## 3. 取消订单与退款规则
 
-Your accepted price schedule identifies the rates for running, suspended, and stopped workspaces, retained storage and snapshots, and network transfer where charged. Selecting a larger machine, keeping resources allocated, or enabling a scheduled task may increase consumption. Provider model subscriptions and API usage are separate unless expressly included.
+- **未支付订单**：微信扫码订单未付款前可随时在控制台点击「取消订单」（平台将同步调用微信支付官方关单接口关闭该二维码）；超过 2 小时未支付的订单将自动过期作废。
+- **已消耗资源不退**：已实际用于工作区计算、云盘存储、快照及公网流量的消耗点数不可退款。
+- **未使用余额退款**：如因重复付款、系统计费故障或您决定终止使用并注销账号，针对近期通过微信支付或对公转账购入且**完全未使用**的付费点数（不含赠送、试用、推荐或活动奖励点数），您可在付款后合理期限内发送邮件至 `ops@benchyard.cn` 申请原路退回；审核通过后，微信支付订单将通过微信支付原路退款（通常 1–3 个工作日到账），对公汇款将原路退回原付款企业账户。
+- **强制法律权利**：本政策不限制《中华人民共和国消费者权益保护法》等法律法规赋予您的不可放弃的法定权利。
 
-The interface may show estimated consumption and remaining time. Metering is periodic, and completed usage may be posted after a delay. A displayed positive balance is not a guarantee that no further authorized usage has accrued. Charges will be based on the applicable disclosed units and rates, with corrections for verified metering errors.
+## 4. 电子收据
 
-Stopping a workspace ends or reduces compute use according to its backend and rate, but retained storage and snapshots may continue to consume credits. Closing a browser does not stop resources. Deleting a resource affects future charges under the applicable schedule; it does not remove charges for prior authorized use.
-
-## 3. Low or depleted balances
-
-For accounts subject to the standard credit controls, a balance at or below zero prevents new workspaces and starts, including automatic starts by schedules or previews. Existing workspaces may continue for up to one hour before they are stopped. Retained resources may continue accruing the disclosed stopped or storage rate, and replenishment first covers accrued authorized charges.
-
-If the balance remains depleted, the standard workflow schedules workspace deletion after 30 days and provides repeated notices, including the scheduled deletion date. Where notice was delayed by an outage, deletion will not occur earlier than 20 hours after the final notice. Snapshot retention follows the separately disclosed snapshot grace period.
-
-Keep copies before depletion. Ask support for export assistance if lack of credits prevents access needed to retrieve your files. Automatic deletion is not a refund mechanism or a substitute for handling statutory access and deletion requests. Legally required notice, dispute protection, and preservation duties take priority over automated controls.
-
-## 4. Price changes
-
-We will disclose new rates at least 30 days before applying materially increased prices to existing customers' use, unless a longer period is required. New rates apply prospectively and will not reprice already consumed usage. A credit balance buys usage at the rates applicable when that usage occurs, unless an accepted offer promises a fixed rate.
-
-A material adverse change permits you to stop the affected service and request a refund of unused purchased credits under Section 5. Promotional balances are not cash-refundable. We will not impose a new expiry date on an existing purchased balance without a valid contractual and legal basis and required notice.
-
-## 5. Cancellation and refunds
-
-You may stop future usage by stopping or deleting the relevant resources. Account closure can be requested at hello@benchyard.com. Benchyard cancellation does not cancel an external provider's subscription.
-
-On account closure, or after a material adverse change you decline, you may request repayment of the unused portion of purchased credits, after settlement of valid accrued usage. Promotional credits are excluded. We will calculate the refundable amount using the amount actually paid for the remaining credits, account for applicable tax adjustments, and return an approved refund to the original payment method within 14 days, unless a different period or method is legally required. Your bank may take additional time to post it.
-
-Used credits are ordinarily non-refundable unless there was a billing error, service non-conformity, an applicable guarantee, or another legal entitlement. Duplicate charges and verified overcharges will be corrected. If we discontinue a paid service or terminate it for our convenience, we will refund unused purchased credits attributable to that service. Suspension for suspected abuse does not automatically forfeit a lawful refund entitlement.
-
-Send requests to hello@benchyard.com with the account identifier, receipt number, and reason. Do not send full payment-card details. We may reasonably verify the request. Tell us about a disputed charge promptly; an administrative request for prompt notice does not shorten a statutory claim period. We will investigate and explain the result.
-
-## 6. Taxes and consumer rights
-
-We will calculate, collect, and disclose taxes where required. Supply accurate billing details and any valid exemption information. A credit receipt is not necessarily a compliant tax invoice; required tax documents will be provided under applicable law.
-
-Nothing in this Policy removes mandatory withdrawal, cancellation, refund, unfair-contract, or service-conformity rights. If you are entitled to a cooling-off period, a request to begin service during it and any legally valid loss or reduction of a withdrawal right must be collected separately where required. Merely accepting these Terms does not waive such rights. Regional purchase notices and forms must be provided before sales in markets that require them.
-
-## 7. Future recurring plans
-
-If we later offer a subscription or automatic top-up, a separate affirmative checkout must disclose the amount or calculation method, frequency, renewal timing, and cancellation method and capture required consent. These one-time credit terms do not authorize recurring charges.
+- 每一笔通过微信支付或对公确认完成的付款，均可在控制台「账单 → 收据」中随时下载电子收据 PDF 及月度汇总表。
