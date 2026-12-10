@@ -1,9 +1,4 @@
-// The homepage's one script. It plays the replay (src/demo.mjs drew the
-// finished session; this shows it step by step and waits for the visitor's
-// approval). Without it the page shows the finished session as it is.
-// What follows the scroll: an element with data-fx gets --p, from 0 as its
-// top comes into view to 1 when it has come up most of the way. The page
-// scrolls as the visitor scrolls it; this only reads where it is.
+// 首页交互脚本：负责滚动动效、导览切换与示例会话分步回放。
 (() => {
   const parts = [...document.querySelectorAll("[data-fx]")];
   if (!parts.length || matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -22,11 +17,7 @@
   addEventListener("resize", ask);
   read();
 })();
-// What arrives as it is scrolled to, and the tour whose picture follows the
-// step in the middle of the screen. Both only add classes; the styles that
-// move things apply where the visitor has not asked for less motion.
 (() => {
-  // fx.js marked the page before it was drawn, unless less motion is wanted.
   document.documentElement.dataset.site = "1";
   if (!document.documentElement.classList.contains("fx")) return;
   const seen = new IntersectionObserver(
@@ -42,8 +33,6 @@
   for (const el of document.querySelectorAll("[data-in]")) seen.observe(el);
   const tour = document.querySelector(".tour");
   if (!tour) return;
-  // A picture is shown once it has been fetched: until then its frame would
-  // be an empty box.
   let current;
   const show = (i) => {
     current = i;
@@ -57,11 +46,6 @@
       } else el.classList.toggle("on", on);
     }
   };
-  // The picture follows the step nearest the middle of the screen. When a
-  // link takes the page somewhere (the menu, "Play the demo"), the picture is
-  // put away for the way there and comes back once the page has come to rest,
-  // with the step it has arrived at: nothing is flipped through in passing.
-  // Scrolling by hand ends that at once.
   const texts = [...tour.querySelectorAll("[data-tour]")];
   const nearest = () => {
     const mid = innerHeight / 2;
@@ -109,9 +93,6 @@
     },
     { passive: true },
   );
-  // At first the picture waits for the page to be where it will be: a reload
-  // puts the page back where it was, and the picture should be that step's
-  // from the start, not the first step's and then another.
   tour.classList.add("moving");
   const settled = () => (rest = setTimeout(arrive, 80));
   if (document.readyState === "complete") settled();
@@ -145,11 +126,9 @@
   );
   const prompt = $(".rp-user").textContent;
 
-  // One run of the replay at a time: a newer run, or a skip, ends the older
-  // one at its next wait.
   let run = 0;
   let paused = false;
-  let state = "idle"; // idle, playing, waiting, denied, done
+  let state = "idle";
   let resume = [];
   const stopped = Symbol("stopped");
   const wait = (ms, mine) =>
@@ -172,7 +151,6 @@
   function bottom() {
     scroller.scrollTop = scroller.scrollHeight;
   }
-  /** Shows what the session holds at a step: everything up to it, nothing after. */
   function show(step) {
     for (const el of timed) el.hidden = +el.dataset.at > step;
     const changes = Math.max(0, Math.min(3, step - 2));
@@ -197,12 +175,12 @@
   }
   async function stream(el, mine) {
     const p = el.firstElementChild;
-    const words = texts.get(el).split(" ");
+    const chars = [...texts.get(el)];
     p.textContent = "";
-    for (let i = 0; i < words.length; i++) {
-      p.textContent += (i ? " " : "") + words[i];
+    for (let i = 0; i < chars.length; i += 2) {
+      p.textContent += chars.slice(i, i + 2).join("");
       bottom();
-      if (!still.matches) await wait(38, mine);
+      if (!still.matches) await wait(28, mine);
     }
   }
   function shellIs(kind, text) {
@@ -230,19 +208,19 @@
     again.hidden = true;
     for (const [el, text] of texts) el.firstElementChild.textContent = text;
     output.textContent = "";
-    shellIs("waiting", "Waiting for approval");
-    pillIs("idle", "Idle");
+    shellIs("waiting", "等待批准");
+    pillIs("idle", "空闲");
     composer.textContent = prompt;
     composer.classList.add("rp-typed");
     start.hidden = false;
     play.disabled = false;
     skip.disabled = false;
-    play.textContent = "Play";
+    play.textContent = "播放";
     tabsOpen(false);
     pick(0);
     step(0);
     view("chat");
-    say("A task is ready to send. Press Play.");
+    say("示例任务已就绪，点击「播放」开始体验。");
   }
 
   async function begin() {
@@ -251,11 +229,11 @@
     state = "playing";
     root.classList.add("rp-playing");
     start.hidden = true;
-    play.textContent = "Pause";
+    play.textContent = "暂停";
     composer.classList.remove("rp-typed");
     composer.textContent = composer.dataset.busy;
-    pillIs("running", "Running");
-    say("The agent is working.");
+    pillIs("running", "运行中");
+    say("智能体正在处理任务。");
     try {
       step(1);
       await wait(700, mine);
@@ -279,16 +257,13 @@
     state = "waiting";
     step(6);
     again.hidden = true;
-    shellIs("waiting", "Waiting for approval");
-    pillIs("approval", "Needs approval");
+    shellIs("waiting", "等待批准");
+    pillIs("approval", "需要批准");
     asking(true);
-    play.textContent = "Play";
+    play.textContent = "播放";
     play.disabled = true;
     bottom();
-    say(
-      "Waiting for you: approve or deny npm test, here or on the phone beside it.",
-    );
-    // Whoever was using the replay's own controls is taken to the decision.
+    say("等待您的决策：可在此处或右侧手机视图中批准或拒绝运行 npm test。");
     if (root.contains(document.activeElement))
       $('[data-approve="desktop"]').focus({ preventScroll: true });
   }
@@ -299,10 +274,10 @@
     state = "playing";
     asking(false);
     play.disabled = false;
-    play.textContent = "Pause";
-    pillIs("running", "Running");
-    shellIs("running", `Approved from ${device}`);
-    say(`Approved from ${device}. npm test is running.`);
+    play.textContent = "暂停";
+    pillIs("running", "运行中");
+    shellIs("running", `已在 ${device} 上批准`);
+    say(`已在 ${device} 上批准，正在运行 npm test。`);
     try {
       const lines = fullOutput.split("\n");
       for (let i = 0; i < lines.length; i += 4) {
@@ -322,13 +297,11 @@
     const device = where === "phone" ? "iPhone" : "MacBook";
     state = "denied";
     asking(false);
-    shellIs("denied", `Denied from ${device}`);
-    pillIs("idle", "Idle");
+    shellIs("denied", `已在 ${device} 上拒绝`);
+    pillIs("idle", "空闲");
     play.disabled = true;
     again.hidden = false;
-    say(
-      "You denied npm test, so it was not run. Nothing else happens until you decide otherwise.",
-    );
+    say("您已拒绝运行 npm test，因此该命令未执行。");
     if (root.contains(document.activeElement)) again.focus();
   }
   function finish(device = "iPhone") {
@@ -342,19 +315,17 @@
     start.hidden = true;
     for (const [el, text] of texts) el.firstElementChild.textContent = text;
     output.textContent = fullOutput;
-    shellIs("done", `Approved from ${device}`);
-    pillIs("idle", "Idle");
+    shellIs("done", `已在 ${device} 上批准`);
+    pillIs("idle", "空闲");
     composer.classList.remove("rp-typed");
     composer.textContent = composer.dataset.idle;
     play.disabled = false;
-    play.textContent = "Replay";
+    play.textContent = "重新播放";
     skip.disabled = true;
     tabsOpen(true);
     step(LAST);
     output.scrollTop = output.scrollHeight;
-    say(
-      "The agent has finished. Look through Changes, Files, Terminal and Ports.",
-    );
+    say("任务已完成，可点击「更改」「文件」「终端」「端口」查看详情。");
   }
 
   function dock(name) {
@@ -392,27 +363,26 @@
     else if (b === play) {
       if (state === "playing") {
         paused = !paused;
-        play.textContent = paused ? "Play" : "Pause";
-        say(paused ? "Paused." : "The agent is working.");
+        play.textContent = paused ? "播放" : "暂停";
+        say(paused ? "已暂停。" : "智能体正在处理任务。");
         if (!paused) resume.splice(0).forEach((f) => f());
       } else begin();
     } else if ("open" in b.dataset) {
       const browser = $("[data-browser]");
       if (!$("iframe", browser)) {
         const frame = document.createElement("iframe");
-        frame.title = "The issue board running on port 4173";
+        frame.title = "运行在 4173 端口的问题看板";
         frame.setAttribute("sandbox", "allow-scripts");
         frame.src = root.dataset.board;
         browser.append(frame);
       }
       browser.hidden = false;
-      $("[data-close]").focus();
+      $("[data-close]").focus({ preventScroll: true });
     } else if ("close" in b.dataset) {
       $("[data-browser]").hidden = true;
-      $("[data-open]").focus();
+      $("[data-open]").focus({ preventScroll: true });
     }
   });
-  // Left and right move between the tabs, as a tab list is expected to.
   $(".rp-tabs").addEventListener("keydown", (e) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     const tabs = $$('[role="tab"]').filter(

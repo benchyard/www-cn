@@ -5,7 +5,10 @@ import { policies } from "../content/legal.mjs";
 
 const routes = new Map([
   ...policies.map((policy) => [policy.file, `/legal/${policy.slug}/`]),
-  ...policies.map((policy) => [`/legal/${policy.slug}/`, `/legal/${policy.slug}/`]),
+  ...policies.map((policy) => [
+    `/legal/${policy.slug}/`,
+    `/legal/${policy.slug}/`,
+  ]),
 ]);
 const esc = (s) =>
   String(s)

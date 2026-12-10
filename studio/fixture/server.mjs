@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-const dir = process.argv[2];
+const dir = process.argv[2] || process.cwd();
 createServer(async (req, res) => {
   const path = new URL(req.url, "http://demo").pathname;
   if (!["/", "/index.html", "/filter.mjs"].includes(path))

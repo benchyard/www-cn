@@ -1,26 +1,18 @@
 import { readFileSync } from "node:fs";
 
 const colors = {
-  claude: "claude-color",
-  cursor: "cursor-brand",
-  gemini: "gemini-color",
-  codex: "codex-color",
   kimi: "kimi-color",
-  glm: "chatglm-color",
+  glm: "glm-color",
   deepseek: "deepseek-color",
-  minimax: "minimax-color",
 };
 const artwork = Object.fromEntries(
   Object.entries(colors).map(([id, file]) => {
-    let svg = readFileSync(
+    const svg = readFileSync(
       new URL(`./icons/${file}.svg`, import.meta.url),
       "utf8",
     )
       .replace(/<svg[^>]*>|<\/svg>|<title>.*?<\/title>/g, "")
       .trim();
-    // The Kimi color mark has a white letterform; keep its contrast in both themes.
-    if (id === "kimi")
-      svg = `<rect width="24" height="24" rx="5" fill="#101114"/>${svg}`;
     return [id, svg];
   }),
 );

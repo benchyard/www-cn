@@ -8,12 +8,12 @@ test("desktop disclosures support hover, focus, Escape and cross-page anchors", 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/guides/");
   const nav = page.getByRole("navigation", {
-    name: "Main navigation",
+    name: "主导航",
     exact: true,
   });
-  const toggle = nav.getByRole("button", { name: "Workspace links" });
-  const setup = nav.getByRole("link", { name: "Mac & iPhone setup" });
-  await nav.getByRole("link", { name: "Workspace", exact: true }).hover();
+  const toggle = nav.getByRole("button", { name: "工作区子菜单" });
+  const setup = nav.getByRole("link", { name: "Mac 与 iPhone 配置" });
+  await nav.getByRole("link", { name: "工作区", exact: true }).hover();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await setup.hover();
   await expect(setup).toBeVisible();
@@ -36,18 +36,20 @@ test("desktop disclosures support hover, focus, Escape and cross-page anchors", 
         .evaluate((el) => el.getBoundingClientRect().top),
     )
     .toBeGreaterThan(70);
-  await nav.getByRole("link", { name: "Security", exact: true }).focus();
-  await expect(
-    nav.getByRole("button", { name: "Security links" }),
-  ).toHaveAttribute("aria-expanded", "true");
+  await nav.getByRole("link", { name: "安全", exact: true }).focus();
+  await expect(nav.getByRole("button", { name: "安全子菜单" })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
   expect(results.violations).toEqual([]);
   await page.locator(".top-actions .account-entry").focus();
-  await expect(
-    nav.getByRole("button", { name: "Security links" }),
-  ).toHaveAttribute("aria-expanded", "false");
+  await expect(nav.getByRole("button", { name: "安全子菜单" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
 });
 
 test("touch-sized navigation and shared device walkthrough", async ({
@@ -58,32 +60,32 @@ test("touch-sized navigation and shared device walkthrough", async ({
   await page.goto("/");
   const menu = page.locator(".mobile-nav");
   await menu.locator(":scope > summary").click();
-  await menu.getByRole("button", { name: "Workspace links" }).click();
-  await menu.getByRole("link", { name: "Mac & iPhone setup" }).click();
+  await menu.getByRole("button", { name: "工作区子菜单" }).click();
+  await menu.getByRole("link", { name: "Mac 与 iPhone 配置" }).click();
   await expect(menu).not.toHaveAttribute("open");
-  await page
-    .getByRole("link", { name: "Set up notifications on your devices" })
-    .click();
+  await page.getByRole("link", { name: "在您的设备上配置通知" }).click();
   const root = page.locator("#device-setup");
   await expect(root).toHaveAttribute("open", "");
   await root.getByRole("button", { name: "iPhone", exact: true }).click();
   const panel = root.locator('[data-device-panel="iphone"]');
   await expect(
-    panel.getByRole("heading", { name: "Open the console in Safari" }),
+    panel.getByRole("heading", { name: "在 Safari 中打开控制台" }),
   ).toBeVisible();
-  await panel.getByRole("button", { name: "Next", exact: true }).click();
+  await panel.getByRole("button", { name: "下一步", exact: true }).click();
   await expect(
-    panel.getByRole("heading", { name: "Add to Home Screen", exact: true }),
+    panel.getByRole("heading", { name: "添加到主屏幕", exact: true }),
   ).toBeVisible();
   for (let n = 0; n < 3; n++)
-    await panel.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(panel.locator("[data-step-status]")).toHaveText("Step 5 of 5");
+    await panel.getByRole("button", { name: "下一步", exact: true }).click();
+  await expect(panel.locator("[data-step-status]")).toHaveText(
+    "第 5 步，共 5 步",
+  );
   await expect(
-    panel.getByRole("button", { name: "Next", exact: true }),
+    panel.getByRole("button", { name: "下一步", exact: true }),
   ).toHaveAttribute("aria-disabled", "true");
-  await panel.getByRole("button", { name: "Previous" }).click();
+  await panel.getByRole("button", { name: "上一步" }).click();
   await expect(
-    panel.getByRole("heading", { name: "Enable notifications" }),
+    panel.getByRole("heading", { name: "开启通知权限" }),
   ).toBeVisible();
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
@@ -91,11 +93,11 @@ test("touch-sized navigation and shared device walkthrough", async ({
   expect(results.violations).toEqual([]);
   await page.goto("/guides/workspaces/#device-setup");
   await expect(page.locator("#device-setup")).toContainText(
-    "Adding the icon does not grant permission",
+    "仅添加图标不会自动授予通知权限",
   );
 });
 
-test("positioning, section order and no-script setup remain accurate", async ({
+test("positioning, section order, domestic-only models and no-script setup", async ({
   browser,
   baseURL,
 }) => {
@@ -106,9 +108,13 @@ test("positioning, section order and no-script setup remain accurate", async ({
   const page = await context.newPage();
   await page.goto(baseURL);
   await expect(page.locator("h1")).toHaveText(
-    "Secure cloud workspaces for agents and teams.",
+    "面向智能体与团队的安全云端工作区。",
   );
-  await expect(page.locator(".lede .agent-strip")).not.toContainText("Planned");
+  const strip = page.locator(".lede .agent-strip");
+  await expect(strip).toContainText("Kimi");
+  await expect(strip).toContainText("GLM");
+  await expect(strip).toContainText("DeepSeek");
+  await expect(strip).not.toContainText(/Cursor|Claude|Codex|Gemini/);
   expect(
     await page
       .locator("main > section")
@@ -125,9 +131,7 @@ test("positioning, section order and no-script setup remain accurate", async ({
     "faq",
     "pricing",
   ]);
-  await page
-    .getByRole("link", { name: "Set up notifications on your devices" })
-    .click();
+  await page.getByRole("link", { name: "在您的设备上配置通知" }).click();
   for (const id of ["mac", "iphone"]) {
     const panel = page.locator(`[data-device-panel="${id}"]`);
     await expect(panel).toBeVisible();
@@ -135,7 +139,7 @@ test("positioning, section order and no-script setup remain accurate", async ({
   }
   await expect(
     page
-      .getByRole("navigation", { name: "Main navigation", exact: true })
+      .getByRole("navigation", { name: "主导航", exact: true })
       .getByRole("link"),
   ).toHaveCount(6);
   await context.close();
@@ -153,13 +157,11 @@ test("touch events open the menu and select setup without hover", async ({
   await page.goto(baseURL);
   const menu = page.locator(".mobile-nav");
   await menu.locator(":scope > summary").tap();
-  await menu.getByRole("button", { name: "Workspace links" }).tap();
-  await menu.getByRole("link", { name: "Mac & iPhone setup" }).tap();
+  await menu.getByRole("button", { name: "工作区子菜单" }).tap();
+  await menu.getByRole("link", { name: "Mac 与 iPhone 配置" }).tap();
   await expect(page).toHaveURL(/#device-setup$/);
   await expect(page.locator(".device-docks-grid figure")).toHaveCount(2);
-  await page
-    .getByRole("link", { name: "Set up notifications on your devices" })
-    .tap();
+  await page.getByRole("link", { name: "在您的设备上配置通知" }).tap();
   await page
     .locator("#device-setup")
     .getByRole("button", { name: "iPhone", exact: true })

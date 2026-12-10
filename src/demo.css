@@ -734,7 +734,12 @@ pre.rp-code {
   display: flex;
   flex-direction: column;
   background: var(--surface);
-  animation: rp-in 0.25s ease-out;
+  animation: rp-fade 0.25s ease-out;
+}
+@keyframes rp-fade {
+  from {
+    opacity: 0;
+  }
 }
 .rp-browser-bar {
   display: flex;

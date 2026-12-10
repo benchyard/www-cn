@@ -1,46 +1,46 @@
 export const destinations = {
   pricing: [
-    ["/#pricing", "Pricing overview"],
-    ["/#pricing-usage", "How usage is billed"],
-    ["/#offers", "Trial & offers"],
+    ["/#pricing", "定价概览"],
+    ["/#pricing-usage", "点数计费说明"],
+    ["/#offers", "试用与优惠"],
   ],
   workspace: [
-    ["/#workspace", "Overview"],
-    ["/#preview", "Previews"],
-    ["/#workspace-context", "Sessions & context"],
-    ["/#workspace-operations", "Schedules & recovery"],
-    ["/#workspace-tools", "Workbench & tools"],
-    ["/#workspace-machines", "Machines & sudo"],
-    ["/#notifications", "Notifications"],
-    ["/#device-setup", "Mac & iPhone setup"],
+    ["/#workspace", "工作区概览"],
+    ["/#preview", "私有预览"],
+    ["/#workspace-context", "会话与上下文"],
+    ["/#workspace-operations", "定时与恢复"],
+    ["/#workspace-tools", "工作台与工具"],
+    ["/#workspace-machines", "规格与 sudo"],
+    ["/#notifications", "消息通知"],
+    ["/#device-setup", "Mac 与 iPhone 配置"],
   ],
   agents: [
-    ["/#agents", "Supported agents"],
-    ["/guides/agents/#supported-agents", "Sign-in options"],
-    ["/guides/agents/", "Agent guide"],
+    ["/#agents", "支持的国内智能体"],
+    ["/guides/agents/#supported-agents", "密钥接入方式"],
+    ["/guides/agents/", "智能体指南"],
   ],
   teams: [
-    ["/#team-tools", "Shared instructions & tools"],
-    ["/#team-usage", "Managed sign-ins & usage"],
-    ["/#team-ownership", "Workspace ownership"],
+    ["/#team-tools", "共享规则与工具"],
+    ["/#team-usage", "团队密钥与用量"],
+    ["/#team-ownership", "工作区归属边界"],
   ],
   business: [
-    ["/#business", "Hosted service"],
-    ["/#business-infrastructure", "Your infrastructure"],
-    ["/#business-contact", "Contact"],
+    ["/#business", "托管服务"],
+    ["/#business-infrastructure", "私有化部署"],
+    ["/#business-contact", "联系我们"],
   ],
   security: [
-    ["/#security-credentials", "Credential protection"],
-    ["/#security-storage", "Data storage & operator access"],
-    ["/#security-isolation", "Isolation & access"],
-    ["/guides/security/", "Security guide"],
+    ["/#security-credentials", "凭据守护机制"],
+    ["/#security-storage", "加密存储与访问边界"],
+    ["/#security-isolation", "工作区隔离"],
+    ["/guides/security/", "安全指南"],
   ],
 };
 export function navigation(items, prefix) {
   return items
     .map(
       ([id, label]) =>
-        `<li class="nav-item" data-nav-item><div class="nav-label"><a href="/#${id}">${label}</a><button type="button" class="nav-toggle" aria-label="${label} links" aria-expanded="false" aria-controls="${prefix}-${id}" hidden><svg class="nav-chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="m4.5 6.25 3.5 3.5 3.5-3.5"/></svg></button></div><ul class="nav-panel" id="${prefix}-${id}" hidden>${destinations[id].map(([href, name]) => `<li><a href="${href}">${name.replaceAll("&", "&amp;")}</a></li>`).join("")}</ul></li>`,
+        `<li class="nav-item" data-nav-item><div class="nav-label"><a href="/#${id}">${label}</a><button type="button" class="nav-toggle" aria-label="${label}子菜单" aria-expanded="false" aria-controls="${prefix}-${id}" hidden><svg class="nav-chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="m4.5 6.25 3.5 3.5 3.5-3.5"/></svg></button></div><ul class="nav-panel" id="${prefix}-${id}" hidden>${destinations[id].map(([href, name]) => `<li><a href="${href}">${name.replaceAll("&", "&amp;")}</a></li>`).join("")}</ul></li>`,
     )
     .join("");
 }

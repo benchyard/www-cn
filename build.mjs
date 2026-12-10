@@ -37,7 +37,7 @@ import { renderMarkdown } from "./src/markdown.mjs";
 import { board } from "./src/demo.mjs";
 
 // The first language is served at /, the others at /<code>/.
-const languages = ["en"];
+const languages = ["zh"];
 
 const here = (p) => new URL(p, import.meta.url);
 const out = here("./dist/");
@@ -123,17 +123,17 @@ for (const [i, code] of languages.entries()) {
   pages.push(i === 0 ? "/" : `/${code}/`);
 }
 
-const english = (await import("./content/en.mjs")).default;
+const locale = (await import("./content/zh.mjs")).default;
 await mkdir(new URL("cloud-computers/", out), { recursive: true });
 await writeFile(
   new URL("cloud-computers/index.html", out),
-  renderCloud(english, { asset }),
+  renderCloud(locale, { asset }),
 );
 pages.push("/cloud-computers/");
 await mkdir(new URL("guides/", out), { recursive: true });
 await writeFile(
   new URL("guides/index.html", out),
-  renderGuideIndex(english, { asset }),
+  renderGuideIndex(locale, { asset }),
 );
 pages.push("/guides/");
 for (const guide of guides) {
@@ -141,7 +141,7 @@ for (const guide of guides) {
   await mkdir(new URL(path, out), { recursive: true });
   await writeFile(
     new URL(`${path}index.html`, out),
-    renderGuide(english, guide, { asset }),
+    renderGuide(locale, guide, { asset }),
   );
   pages.push(`/${path}`);
 }
@@ -151,7 +151,7 @@ for (const policy of policies) {
   await mkdir(new URL(path, out), { recursive: true });
   await writeFile(
     new URL(`${path}index.html`, out),
-    renderLegal(english, policy, renderMarkdown(source, policy.file), {
+    renderLegal(locale, policy, renderMarkdown(source, policy.file), {
       asset,
     }),
   );
