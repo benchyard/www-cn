@@ -7,6 +7,11 @@ on:
     branches: [main]
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      deploy_tag:
+        description: "Release tag to deploy to benchyard.cn edge (defaults to latest release)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -60,3 +65,126 @@ jobs:
               --title "benchyard.cn site (${TAG})" \
               --generate-notes
           fi
+
+  deploy-edge:
+    if: >-
+      always() &&
+      needs.check.result == 'success' &&
+      (needs.release.result == 'success' || needs.release.result == 'skipped') &&
+      (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
+    needs: [check, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: www-cn-edge-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Resolve release tag
+        id: meta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.deploy_tag }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          if [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          elif [ "$REF_TYPE" = "tag" ] && [[ "$REF_NAME" == v* ]]; then
+            TAG="$REF_NAME"
+          else
+            TAG="$(gh release view -R "${{ github.repository }}" --json tagName -q .tagName)"
+          fi
+          echo "Deploying release tag: ${TAG}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Atomic rollout to benchyard.cn edge via Tencent Cloud TAT
+        env:
+          TENCENT_CLOUD_SECRETID: ${{ secrets.TENCENT_CLOUD_SECRETID }}
+          TENCENT_CLOUD_SECRETKEY: ${{ secrets.TENCENT_CLOUD_SECRETKEY }}
+          BENCHYARD_EDGE_INSTANCE_ID: ${{ secrets.BENCHYARD_EDGE_INSTANCE_ID }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, hmac, json, os, shlex, sys, time, urllib.request
+          from datetime import datetime, timezone
+
+          sid = os.environ.get("TENCENT_CLOUD_SECRETID", "").strip()
+          skey = os.environ.get("TENCENT_CLOUD_SECRETKEY", "").strip()
+          inst = os.environ.get("BENCHYARD_EDGE_INSTANCE_ID", "").strip()
+          tag = os.environ["RELEASE_TAG"].strip()
+          repo = os.environ["REPO"].strip()
+          if not (sid and skey and inst):
+              print("Edge TAT credentials not configured; skipping live rollout.")
+              sys.exit(0)
+
+          def tc_call(action, body_dict):
+              service, version, region = "tat", "2020-10-28", "ap-beijing"
+              host = f"{service}.tencentcloudapi.com"
+              ts = int(time.time())
+              date = datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
+              payload = json.dumps(body_dict)
+              ct = "application/json; charset=utf-8"
+              ch = f"content-type:{ct}\nhost:{host}\nx-tc-action:{action.lower()}\n"
+              sh = "content-type;host;x-tc-action"
+              cr = f"POST\n/\n\n{ch}\n{sh}\n{hashlib.sha256(payload.encode()).hexdigest()}"
+              cs = f"{date}/{service}/tc3_request"
+              sts = f"TC3-HMAC-SHA256\n{ts}\n{cs}\n{hashlib.sha256(cr.encode()).hexdigest()}"
+              def sign(k, m): return hmac.new(k, m.encode("utf-8"), hashlib.sha256).digest()
+              sig = hmac.new(sign(sign(sign(("TC3" + skey).encode(), date), service), "tc3_request"), sts.encode(), hashlib.sha256).hexdigest()
+              req = urllib.request.Request(f"https://{host}", data=payload.encode(), headers={
+                  "Authorization": f"TC3-HMAC-SHA256 Credential={sid}/{cs}, SignedHeaders={sh}, Signature={sig}",
+                  "Content-Type": ct, "Host": host, "X-TC-Action": action,
+                  "X-TC-Timestamp": str(ts), "X-TC-Version": version, "X-TC-Region": region,
+              })
+              with urllib.request.urlopen(req, timeout=20) as r:
+                  return json.loads(r.read().decode())
+
+          url = f"https://github.com/{repo}/releases/download/{tag}/www-cn-dist.tar.gz"
+          qurl = shlex.quote(url)
+          script = f"""set -euo pipefail
+          TMP_TAR="$(mktemp /tmp/www-cn-dist.XXXXXX.tar.gz)"
+          NEXT_DIR="/var/www/benchyard-cn.next-$$"
+          PREV_DIR="/var/www/benchyard-cn.prev-$$"
+          trap 'rm -f "$TMP_TAR"; rm -rf "$NEXT_DIR" "$PREV_DIR"' EXIT
+          curl -fsSL --retry 3 --retry-delay 2 -o "$TMP_TAR" {qurl}
+          mkdir -p "$NEXT_DIR"
+          tar -xzf "$TMP_TAR" -C "$NEXT_DIR"
+          test -s "$NEXT_DIR/index.html"
+          chown -R www-data:www-data "$NEXT_DIR"
+          if [ -d /var/www/benchyard-cn ]; then
+            mv /var/www/benchyard-cn "$PREV_DIR"
+          fi
+          mv "$NEXT_DIR" /var/www/benchyard-cn
+          rm -rf "$PREV_DIR"
+          curl -fsSI -H "Host: benchyard.cn" http://127.0.0.1/ | head -n 5
+          echo "Deployed {shlex.quote(tag)} to /var/www/benchyard-cn"
+          """
+
+          inv = tc_call("RunCommand", {
+              "Content": base64.b64encode(script.encode()).decode(),
+              "InstanceIds": [inst],
+              "CommandType": "SHELL",
+              "Timeout": 120,
+          })
+          err = inv.get("Response", {}).get("Error")
+          if err:
+              raise SystemExit(f"TAT RunCommand error: {err}")
+          inv_id = inv["Response"]["InvocationId"]
+          print("Started TAT Invocation:", inv_id)
+          for _ in range(40):
+              time.sleep(3)
+              res = tc_call("DescribeInvocationTasks", {
+                  "Filters": [{"Name": "invocation-id", "Values": [inv_id]}],
+                  "HideOutput": False,
+              })
+              tasks = res.get("Response", {}).get("InvocationTaskSet", [])
+              if tasks and tasks[0].get("TaskStatus") in ("SUCCESS", "FAILED", "TIMEOUT", "CANCELLED"):
+                  tr = tasks[0].get("TaskResult", {})
+                  out = base64.b64decode(tr.get("Output") or "").decode("utf-8", "ignore")
+                  print(out)
+                  if tasks[0]["TaskStatus"] != "SUCCESS" or tr.get("ExitCode", 1) != 0:
+                      raise SystemExit(f"TAT rollout failed: status={tasks[0]['TaskStatus']} exit={tr.get('ExitCode')}")
+                  sys.exit(0)
+          raise SystemExit("Timed out waiting for TAT rollout")
+          PY
