@@ -70,14 +70,14 @@ test("navigation and keyboard", async ({ page, browserName }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
-  await expect(page.getByText("Skip to content")).toBeFocused();
+  await expect(page.getByText("跳至正文")).toBeFocused();
   await page.keyboard.press("Enter");
   const menu = page.locator(".mobile-nav");
   await menu.locator(":scope > summary").click();
   await expect(
-    menu.getByRole("link", { name: "Workspace", exact: true }),
+    menu.getByRole("link", { name: "工作区", exact: true }),
   ).toBeVisible();
-  await menu.getByRole("link", { name: "Workspace", exact: true }).click();
+  await menu.getByRole("link", { name: "工作区", exact: true }).click();
   await expect(page).toHaveURL(/#workspace$/);
   await page.goto("/#faq");
   await page.locator(".faq summary").first().click();
@@ -99,63 +99,56 @@ for (const [name, width, where] of [
     await page.goto("/#demo");
     const replay = page.locator("[data-replay]");
     const status = replay.getByRole("status");
-    await expect(status).toContainText("Press Play");
+    await expect(status).toContainText("播放");
     await expect(replay.locator(".rp-log > :visible")).toHaveCount(0);
-    await expect(replay.getByRole("tab", { name: "Files" })).toBeDisabled();
-    await replay.getByRole("button", { name: "Play the task" }).click();
-    // It stops at the request and goes no further by itself.
-    await expect(status).toContainText("Waiting for you", { timeout: 20000 });
+    await expect(replay.getByRole("tab", { name: "文件" })).toBeDisabled();
+    await replay.getByRole("button", { name: "播放任务演示" }).click();
+    await expect(status).toContainText("等待您的决策", { timeout: 20000 });
     await page.waitForTimeout(1500);
     await expect(replay.locator("[data-output]")).toBeHidden();
     await expect(replay.locator("[data-phone]")).toBeVisible({
       visible: width > 760,
     });
-    // Denied: the command is not run, and it can be asked for again.
     await replay.locator('[data-deny="desktop"]').click();
-    await expect(status).toContainText("was not run");
-    await expect(replay.getByText("Denied from MacBook")).toBeVisible();
+    await expect(status).toContainText("未执行");
+    await expect(replay.getByText("已在 MacBook 上拒绝")).toBeVisible();
     await expect(replay.locator("[data-output]")).toBeHidden();
-    await replay.getByRole("button", { name: "Ask again" }).click();
+    await replay.getByRole("button", { name: "再次请求批准" }).click();
     await replay.locator(`[data-approve="${where}"]`).click();
-    await expect(status).toContainText("has finished", { timeout: 20000 });
+    await expect(status).toContainText("任务已完成", { timeout: 20000 });
     await expect(
       replay.getByText(
-        `Approved from ${where === "phone" ? "iPhone" : "MacBook"}`,
+        `已在 ${where === "phone" ? "iPhone" : "MacBook"} 上批准`,
       ),
     ).toBeVisible();
     await expect(replay.locator("[data-output]")).toContainText("# pass 4");
-    // Changes: each file opens its own diff.
-    if (width <= 760)
-      await replay.getByRole("tab", { name: /Changes/ }).click();
+    if (width <= 760) await replay.getByRole("tab", { name: /更改/ }).click();
     await replay.getByRole("button", { name: /filter\.test\.mjs/ }).click();
     await expect(
-      replay.getByRole("region", { name: "Changes to filter.test.mjs" }),
-    ).toContainText("empty board stays empty");
-    await replay.getByRole("tab", { name: "Files" }).click();
+      replay.getByRole("region", { name: "filter.test.mjs 的代码更改" }),
+    ).toContainText("空看板保持为空");
+    await replay.getByRole("tab", { name: "文件" }).click();
     await replay.getByRole("button", { name: "package.json" }).click();
     await expect(replay.getByLabel("package.json")).toContainText(
       "issue-board",
     );
-    await replay.getByRole("tab", { name: "Terminal" }).click();
-    await expect(replay.getByLabel("Recorded terminal output")).toContainText(
-      "# fail 0",
-    );
-    // Ports: the board of the recorded run, whose filters really filter.
-    await replay.getByRole("tab", { name: "Ports" }).click();
-    await replay.getByRole("button", { name: "Open in browser" }).click();
+    await replay.getByRole("tab", { name: "终端" }).click();
+    await expect(replay.getByLabel("录制的终端输出")).toContainText("# fail 0");
+    await replay.getByRole("tab", { name: "端口" }).click();
+    await replay.getByRole("button", { name: "在浏览器中打开" }).click();
     const board = replay.frameLocator("iframe");
     for (const [filter, count] of [
-      ["In progress", 3],
-      ["Done", 3],
-      ["All issues", 6],
+      ["进行中", 3],
+      ["已完成", 3],
+      ["全部问题", 6],
     ]) {
       await board.getByRole("button", { name: filter, exact: true }).click();
       await expect(board.locator("article:visible")).toHaveCount(count);
     }
-    await replay.getByRole("button", { name: "Close the preview" }).click();
+    await replay.getByRole("button", { name: "关闭预览" }).click();
     await expect(replay.locator("[data-browser]")).toBeHidden();
-    await replay.getByRole("button", { name: "Replay" }).click();
-    await expect(status).toContainText("working");
+    await replay.getByRole("button", { name: "重新播放" }).click();
+    await expect(status).toContainText("正在处理任务");
     expect(errors).toEqual([]);
   });
 test("the replay by keyboard, and with reduced motion", async ({
@@ -170,16 +163,14 @@ test("the replay by keyboard, and with reduced motion", async ({
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/#demo");
   const replay = page.locator("[data-replay]");
-  await replay.getByRole("button", { name: "Play", exact: true }).focus();
+  await replay.getByRole("button", { name: "播放", exact: true }).focus();
   await page.keyboard.press("Enter");
-  // With reduced motion nothing is drawn out: it is at the request at once,
-  // and whoever started it from the controls is taken to the decision.
   await expect(replay.locator('[data-approve="desktop"]')).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(replay.getByRole("status")).toContainText("has finished");
-  await replay.getByRole("tab", { name: /Changes/ }).focus();
+  await expect(replay.getByRole("status")).toContainText("任务已完成");
+  await replay.getByRole("tab", { name: /更改/ }).focus();
   await page.keyboard.press("ArrowRight");
-  await expect(replay.getByRole("tab", { name: "Files" })).toHaveAttribute(
+  await expect(replay.getByRole("tab", { name: "文件" })).toHaveAttribute(
     "aria-selected",
     "true",
   );
@@ -196,12 +187,11 @@ test("works without scripts and reflows at 200% text size", async ({
   await page.goto(baseURL + "/");
   await page.locator(".mobile-nav summary").click();
   await expect(page.locator(".mobile-nav[open]")).toBeVisible();
-  // Without scripts the replay is the finished session, there to be read.
   const replay = page.locator("[data-replay]");
-  await expect(replay.getByText("Four filter tests passed")).toBeVisible();
+  await expect(replay.getByText("4 项筛选测试全部通过")).toBeVisible();
   await expect(replay.locator("[data-output]")).toContainText("# pass 4");
   await expect(
-    replay.getByRole("region", { name: "Changes to filter.mjs" }),
+    replay.getByRole("region", { name: "filter.mjs 的代码更改" }),
   ).toBeVisible();
   await expect(replay.locator("[data-controls]")).toBeHidden();
   await context.close();
@@ -255,12 +245,12 @@ test("a business can contact Benchyard from the homepage", async ({ page }) => {
     ).toBe(true);
   }
   await page.goto("/#business");
-  const contact = page.getByRole("link", { name: "Contact us", exact: true });
+  const contact = page.getByRole("link", { name: "联系我们", exact: true });
   await expect(contact).toBeVisible();
   const href = await contact.getAttribute("href");
-  expect(href.startsWith("mailto:hello@benchyard.com?")).toBe(true);
-  expect(decodeURIComponent(href)).toContain("your own infrastructure");
-  await page.getByRole("link", { name: "Discuss your requirements" }).click();
+  expect(href.startsWith("mailto:ops@benchyard.cn?")).toBe(true);
+  expect(decodeURIComponent(href)).toContain("私有部署");
+  await page.getByRole("link", { name: "洽谈需求" }).click();
   await expect(page).toHaveURL(/#business-contact$/);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
@@ -268,7 +258,7 @@ test("a business can contact Benchyard from the homepage", async ({ page }) => {
   await expect(
     page
       .locator(".mobile-nav")
-      .getByRole("link", { name: "For Business", exact: true }),
+      .getByRole("link", { name: "企业定制", exact: true }),
   ).toBeVisible();
 });
 test("legal policies fit the page and can be opened from the footer", async ({
@@ -292,13 +282,17 @@ test("legal policies fit the page and can be opened from the footer", async ({
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("link", { name: "Terms of Service" }).click();
+  await page.getByRole("link", { name: "用户服务协议" }).click();
   await expect(page).toHaveURL(/\/legal\/terms\/$/);
-  await expect(page.locator("h1")).toHaveText("Benchyard Terms of Service");
+  await expect(page.locator("h1")).toHaveText("Benchyard 用户服务协议");
   await expect(
-    page.getByRole("link", { name: "Privacy Policy" }).first(),
+    page.getByRole("link", { name: "《个人信息保护政策》" }).first(),
   ).toHaveAttribute("href", "/legal/privacy/");
-  for (const route of ["/legal/terms/", "/legal/cookies/", "/legal/dpa/"]) {
+  for (const route of [
+    "/legal/terms/",
+    "/legal/cookies/",
+    "/legal/ai-services/",
+  ]) {
     await page.goto(route);
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
@@ -311,7 +305,4 @@ test("legal policies fit the page and can be opened from the footer", async ({
       route,
     ).toEqual([]);
   }
-  await expect(
-    page.getByRole("link", { name: "European Commission SCC resources" }),
-  ).toHaveAttribute("href", /^https:\/\/commission\.europa\.eu\//);
 });

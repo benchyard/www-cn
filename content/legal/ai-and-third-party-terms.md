@@ -8,8 +8,7 @@ Benchyard 是由湃韵科技（北京）有限公司提供的**云端研发工�
 
 ## 2. 当前支持的智能体
 
-当前 `console.benchyard.cn` 正式支持接入以下 4 款智能体工具：
-- **Cursor**
+当前 `console.benchyard.cn` 正式支持接入以下 3 款国内智能体与大模型服务：
 - **Kimi**（月之暗面）
 - **GLM**（智谱 AI）
 - **DeepSeek**（深度求索）

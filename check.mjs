@@ -169,7 +169,7 @@ for (const [route, { name, html }] of pages) {
     last = +level;
   }
   if ((html.match(/<h1\b/g) || []).length !== 1) say("expected one h1");
-  if (!/<html lang="en"/.test(html)) say("missing language");
+  if (!/<html lang="zh-CN"/.test(html)) say("missing language");
   // Every page gets only the shared navigation/walkthrough enhancement.
   // Homepage additionally gets its motion marker and task replay.
   const scripts = html.match(/<script\b[^>]*>[^<]*/gi) || [];
@@ -202,8 +202,18 @@ for (const [route, { name, html }] of pages) {
       /Google Cloud|\bGCP\b|\bAWS\b|\bEC2\b|Amazon/.exec(text) ||
       /own (?:Linux )?machine|attach(?:es|ed)? a (?:Linux )?machine|machines (?:your )?people already/i.exec(
         text,
+      ) ||
+      /\b(?:Cursor(?!\s*:)|Claude|Codex|Gemini|Antigravity|OpenAI|Anthropic)\b/i.exec(
+        text,
       );
     if (named) say(`text the site must not carry: ${named[0]}`);
+  }
+  if (route.startsWith("/legal/")) {
+    const text = html.replace(/<[^>]+>/g, " ");
+    const forbiddenAgent =
+      /\b(?:Cursor|Claude|Codex|Gemini|Antigravity)\b/i.exec(text);
+    if (forbiddenAgent)
+      say(`legal policy must not mention ${forbiddenAgent[0]}`);
   }
   // Marketing copy does not describe the product as open source. The legal
   // terms keep their own sentence about open-source component licenses.

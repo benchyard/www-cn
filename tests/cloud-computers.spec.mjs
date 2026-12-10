@@ -11,7 +11,7 @@ test("Agent Cloud navigation, concept controls, comparison and responsive access
   await page.goto("/");
   await page.locator(".footer-cloud-link").click();
   await expect(page).toHaveURL(/\/cloud-computers\/$/);
-  await expect(page.locator("h1")).toContainText("Controlled by agents.");
+  await expect(page.locator("h1")).toContainText("由智能体直接驱动");
   await page.evaluate(() => document.fonts.ready);
   expect(
     (await page.locator("[data-terminal-output]").boundingBox()).height,
@@ -27,49 +27,39 @@ test("Agent Cloud navigation, concept controls, comparison and responsive access
     ),
   ).toBe(0);
   await expect(page.locator(".gd-desktop")).toBeVisible();
-  await page.getByRole("button", { name: "Watch agent work" }).click();
-  await expect(page.locator("[data-agent-progress]")).toContainText(
-    "Demo complete",
-  );
+  await page.getByRole("button", { name: "观看智能体操作" }).click();
+  await expect(page.locator("[data-agent-progress]")).toContainText("演示完成");
   await expect(page.locator("[data-terminal-output]")).toContainText(
     "cat progress.md",
   );
   await expect(page.locator('[data-app-window="browser"]')).toHaveClass(
     /gd-window-front/,
   );
-  await page.getByRole("button", { name: "Replay agent demo" }).click();
-  await page
-    .getByRole("button", { name: "Pause computer", exact: true })
-    .click();
+  await page.getByRole("button", { name: "重播智能体演示" }).click();
+  await page.getByRole("button", { name: "暂停云电脑", exact: true }).click();
   await expect(page.locator("[data-agent-demo]")).toBeDisabled();
   await expect(page.locator("[data-agent-progress]")).toContainText(
-    "Demo stopped",
+    "演示已停止",
   );
-  await page
-    .getByRole("button", { name: "Resume computer", exact: true })
-    .click();
+  await page.getByRole("button", { name: "恢复云电脑", exact: true }).click();
   await expect(page.locator("[data-agent-demo]")).toBeEnabled();
 
   await page
     .locator(".gd-dock")
-    .getByRole("button", { name: "Open Files", exact: true })
+    .getByRole("button", { name: "打开 文件", exact: true })
     .click();
   await expect(page.locator('[data-app-window="files"]')).toBeVisible();
   await page
     .getByRole("button", { name: "release-notes.md Markdown", exact: true })
     .click();
-  await expect(page.locator("[data-file-preview]")).toContainText(
-    "Release notes",
-  );
+  await expect(page.locator("[data-file-preview]")).toContainText("发布说明");
   await page
     .locator(".gd-dock")
-    .getByRole("button", { name: "Open Terminal", exact: true })
+    .getByRole("button", { name: "打开 终端", exact: true })
     .click();
+  await page.getByRole("textbox", { name: "终端命令", exact: true }).fill("ls");
   await page
-    .getByRole("textbox", { name: "Terminal command", exact: true })
-    .fill("ls");
-  await page
-    .getByRole("textbox", { name: "Terminal command", exact: true })
+    .getByRole("textbox", { name: "终端命令", exact: true })
     .press("Enter");
   await expect(page.locator("[data-terminal-output]")).toContainText(
     "progress.md",
@@ -86,47 +76,41 @@ test("Agent Cloud navigation, concept controls, comparison and responsive access
   expect(after.x).toBeGreaterThan(before.x + 20);
   await page
     .getByRole("button", {
-      name: "Close Terminal — launch-studio",
+      name: "关闭 终端 — launch-studio",
       exact: true,
     })
     .click();
   await expect(page.locator('[data-app-window="terminal"]')).toBeHidden();
-  await page
-    .getByRole("button", { name: "Pause computer", exact: true })
-    .click();
-  await expect(page.locator("[data-computer-state]")).toHaveText("Sleeping");
+  await page.getByRole("button", { name: "暂停云电脑", exact: true }).click();
+  await expect(page.locator("[data-computer-state]")).toHaveText("已暂停");
   await expect(page.locator(".gd-sleep-overlay")).toBeVisible();
-  await page
-    .getByRole("button", { name: "Resume computer", exact: true })
-    .click();
-  await expect(page.locator("[data-computer-state]")).toHaveText("Working");
+  await page.getByRole("button", { name: "恢复云电脑", exact: true }).click();
+  await expect(page.locator("[data-computer-state]")).toHaveText("运行中");
   await expect(page.locator(".gd-sleep-overlay")).toBeHidden();
   await page
-    .getByRole("navigation", { name: "Cloud Computers", exact: true })
-    .getByRole("link", { name: "Compare", exact: true })
+    .getByRole("navigation", { name: "智能体云电脑", exact: true })
+    .getByRole("link", { name: "能力对比", exact: true })
     .click();
   await expect(page).toHaveURL(/#comparison$/);
   await expect(page.locator("#comparison table")).toContainText("Shardflux");
-  await expect(page.locator("#comparison table")).toContainText("Planned");
+  await expect(page.locator("#comparison table")).toContainText("规划中");
   await page
-    .getByRole("navigation", { name: "Cloud Computers", exact: true })
-    .getByRole("link", { name: "Market", exact: true })
+    .getByRole("navigation", { name: "智能体云电脑", exact: true })
+    .getByRole("link", { name: "市场格局", exact: true })
     .click();
   await expect(page).toHaveURL(/#market$/);
   await expect(page.locator(".cc-market-companies")).toContainText(
-    "1,000+ teams",
+    "1,000+ 团队",
   );
   await expect(page.locator(".cc-market-companies")).toContainText(
-    "Not publicly verified",
+    "暂无权威公开数据",
   );
-  await expect(page.locator(".cc-rounds")).toContainText(
-    "Total funding after Series A",
-  );
+  await expect(page.locator(".cc-rounds")).toContainText("A 轮后累计融资总额");
   await expect(page.locator(".cc-market-size")).toContainText(
-    "not an estimate of the agent-computer market",
+    "并非智能体云电脑细分市场的单独测算",
   );
   await expect(page.locator(".cc-scenarios")).toContainText(
-    "not observed market size",
+    "不代表实测市场规模",
   );
   await page.locator(".cc-faq summary").last().click();
   await expect(page.locator(".cc-faq details").last()).toHaveAttribute(
@@ -134,11 +118,11 @@ test("Agent Cloud navigation, concept controls, comparison and responsive access
     "",
   );
   await expect(page.locator(".cc-faq details").last()).toContainText(
-    "proposed launch packaging",
+    "拟议价格",
   );
   await expect(page.locator(".cc-plan-featured a")).toHaveAttribute(
     "href",
-    /^mailto:hello@benchyard.com/,
+    /^mailto:ops@benchyard\.cn/,
   );
   await mkdir("studio/output/cloud-computers", { recursive: true });
   for (const theme of ["light", "dark"]) {
@@ -172,28 +156,26 @@ test("Agent Cloud navigation, concept controls, comparison and responsive access
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/cloud-computers/");
-  await page.getByRole("button", { name: "Watch agent work" }).focus();
+  await page.getByRole("button", { name: "观看智能体操作" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator("[data-agent-progress]")).toContainText(
-    "Demo complete",
-  );
+  await expect(page.locator("[data-agent-progress]")).toContainText("演示完成");
   await page
     .locator(".gd-dock")
-    .getByRole("button", { name: "Open Terminal", exact: true })
+    .getByRole("button", { name: "打开 终端", exact: true })
     .click();
   await expect(page.locator("[data-app-window=terminal]")).toBeVisible();
   await page
-    .getByRole("textbox", { name: "Terminal command", exact: true })
+    .getByRole("textbox", { name: "终端命令", exact: true })
     .fill("pwd");
   await page
-    .getByRole("textbox", { name: "Terminal command", exact: true })
+    .getByRole("textbox", { name: "终端命令", exact: true })
     .press("Enter");
   await expect(page.locator("[data-terminal-output]")).toContainText(
     "/workspace/project",
   );
   await page
     .locator(".gd-dock")
-    .getByRole("button", { name: "Open Browser", exact: true })
+    .getByRole("button", { name: "打开 浏览器", exact: true })
     .click();
   await expect(page.locator("[data-app-window=browser]")).toBeVisible();
   await page.goto("/guides/");
@@ -208,9 +190,10 @@ test("Cloud Computers replaces the offers link in the Product footer across all 
   const response = await page.request.get("/sitemap.xml");
   const routes = [
     ...(await response.text()).matchAll(
-      /<loc>https:\/\/www.benchyard.com([^<]+)<\/loc>/g,
+      /<loc>https:\/\/benchyard\.cn([^<]+)<\/loc>/g,
     ),
   ].map((m) => m[1]);
+  expect(routes.length).toBeGreaterThan(5);
   for (const width of [390, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const route of routes) {
@@ -220,7 +203,7 @@ test("Cloud Computers replaces the offers link in the Product footer across all 
       await expect(page.locator("footer .footer-cloud-link")).toHaveCount(1);
       await expect(
         page
-          .getByRole("navigation", { name: "Product", exact: true })
+          .getByRole("navigation", { name: "产品", exact: true })
           .locator("li")
           .last()
           .getByRole("link"),

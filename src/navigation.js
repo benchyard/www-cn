@@ -84,7 +84,7 @@
         el.hidden = i !== index;
       });
       panel.querySelector("[data-step-status]").textContent =
-        `Step ${index + 1} of ${entries.length}`;
+        `第 ${index + 1} 步，共 ${entries.length} 步`;
       // Keep controls focusable while at either end so focus never disappears.
       panel
         .querySelector("[data-previous]")

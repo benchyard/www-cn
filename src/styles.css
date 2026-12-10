@@ -49,8 +49,12 @@
   --term-bg: #151916;
   --term-fg: #d8ddd6;
   --shadow: 0 18px 50px rgba(20, 30, 25, 0.16);
-  --display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
-  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display:
+    "Bricolage Grotesque", "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB",
+    "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --sans:
+    "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
+    "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   color-scheme: light dark;
 }
@@ -1562,6 +1566,9 @@ figcaption {
   transform-origin: 50% 0;
   transform: translateY(calc((1 - var(--p, 1)) * 56px))
     scale(calc(0.92 + 0.08 * var(--p, 1)));
+}
+.lede-play:has([data-browser]:not([hidden])) {
+  transform: none;
 }
 .lede-play .rp-window {
   box-shadow:
