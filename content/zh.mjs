@@ -361,6 +361,11 @@ export default {
     planned: [],
     items: [
       [
+        "qwen",
+        "Qwen Code（通义千问）",
+        "原生运行 Qwen Code，支持团队或系统级标准 /v1 模型网关（如 TokenFact）以及阿里云百炼（DashScope）API 密钥，可选用 Qwen4-35B-A3B、Qwen4-Max 等模型。",
+      ],
+      [
         "kimi",
         "Kimi",
         "支持 Kimi For Coding 会员密钥或月之暗面开放平台 API 密钥，可选用 K3-256k、K3 等模型。",
@@ -422,7 +427,7 @@ export default {
       ],
       [
         "统一托管凭据与用量视图",
-        "集中配置团队工作区使用的 Kimi、GLM、DeepSeek 密钥，并在团队视图中透明掌握整体用量。",
+        "集中配置团队工作区使用的 Qwen Code、Kimi、GLM、DeepSeek 密钥或统一模型网关，并在团队视图中透明掌握整体用量。",
       ],
       [
         "工作区归成员独立所有",
@@ -459,7 +464,7 @@ export default {
     items: [
       [
         "凭据隔离在工作区之外",
-        "受此机制保护的凭据包括：Kimi、GLM 与 DeepSeek 的智能体密钥、Benchyard 识别的服务 API 密钥，以及您绑定了目标域名的自定义 Secret。",
+        "受此机制保护的凭据包括：Qwen Code、Kimi、GLM 与 DeepSeek 的智能体密钥、Benchyard 识别的服务 API 密钥，以及您绑定了目标域名的自定义 Secret。",
       ],
       [
         "加密存储机制",
@@ -518,7 +523,7 @@ export default {
     ],
     [
       "我需要单独准备模型 API 密钥吗？",
-      "是的。您需要接入自己的 Kimi、GLM 或 DeepSeek 订阅/API 密钥，或使用所属团队统一托管的密钥。第三方模型服务商的费用与 Benchyard 工作区费用分开结算。",
+      "是的。您需要接入自己的 Qwen Code、Kimi、GLM 或 DeepSeek 订阅/API 密钥，或使用所属团队统一托管的密钥与模型网关。第三方模型服务商的费用与 Benchyard 工作区费用分开结算。",
     ],
     [
       "工作区里可以使用 sudo 吗？",
