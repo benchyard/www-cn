@@ -26,7 +26,7 @@ export const policies = [
     file: "ai-and-third-party-terms.md",
     label: "第三方 AI 服务说明",
     description:
-      "关于在 Benchyard 中使用 Kimi、GLM、DeepSeek 及其他外部工具、插件与代码仓库的说明。",
+      "关于在 Benchyard 中使用 Qwen Code、Kimi、GLM、DeepSeek 及其他外部工具、插件与代码仓库的说明。",
   },
   {
     slug: "billing",

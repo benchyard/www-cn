@@ -112,7 +112,7 @@ export default {
       [
         "03",
         "自由选择国内智能体",
-        "在统一工作台中运行 Kimi、GLM、DeepSeek 等国内编程智能体，保留各自模型与密钥方式。",
+        "在统一工作台中运行 Qwen Code、Kimi、GLM、DeepSeek 等国内编程智能体，保留各自模型与密钥方式。",
         0,
         "agents",
       ],
@@ -307,7 +307,7 @@ export default {
     items: [
       [
         "现在就可以使用 Benchyard 吗？",
-        "可以。现行 Benchyard 工作台已正式支持持久化工作区与 Kimi、GLM、DeepSeek 等国内智能体。本页展示的 Agent Cloud 开发者平台仍在建设中，欢迎联系我们交流早期合作。",
+        "可以。现行 Benchyard 工作台已正式支持持久化工作区与 Qwen Code、Kimi、GLM、DeepSeek 等国内智能体。本页展示的 Agent Cloud 开发者平台仍在建设中，欢迎联系我们交流早期合作。",
       ],
       [
         "每台云电脑都需要一直保持开机吗？",

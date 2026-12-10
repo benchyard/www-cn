@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 
 const colors = {
+  qwen: "qwen-color",
   kimi: "kimi-color",
   glm: "glm-color",
   deepseek: "deepseek-color",

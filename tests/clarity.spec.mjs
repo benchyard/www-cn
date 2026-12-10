@@ -111,6 +111,7 @@ test("positioning, section order, domestic-only models and no-script setup", asy
     "面向智能体与团队的安全云端工作区。",
   );
   const strip = page.locator(".lede .agent-strip");
+  await expect(strip).toContainText("Qwen Code");
   await expect(strip).toContainText("Kimi");
   await expect(strip).toContainText("GLM");
   await expect(strip).toContainText("DeepSeek");
