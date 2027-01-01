@@ -79,6 +79,15 @@ for (const [route, { name, html }] of pages) {
     const url = new URL(href, site + route);
     if (url.origin !== site) {
       if (href === "https://beian.miit.gov.cn/") continue;
+      if (
+        route === "/" &&
+        [
+          "https://acahti.dev/zh/",
+          "https://app.acahti.dev",
+          "https://argos.acahti.dev/zh/",
+        ].includes(href)
+      )
+        continue;
       // A legal page may cite the official instrument it names. Marketing
       // pages stay on this site, the console, and the contact address.
       if (route.startsWith("/legal/") && url.protocol === "https:") continue;

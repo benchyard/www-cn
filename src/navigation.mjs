@@ -1,6 +1,16 @@
 export const destinations = {
+  workflow: [
+    ["/#workflow", "四步研发闭环"],
+    ["/#demo", "私有预览交互回放"],
+  ],
+  acahti: [
+    ["/#acahti", "Acahti 云托管联动"],
+    ["/#acahti-sso", "一键 SSO 与凭据托管"],
+    ["/#acahti-pool", "统一团队点数池"],
+  ],
   pricing: [
-    ["/#pricing", "定价概览"],
+    ["/#pricing", "定价方案"],
+    ["/#pool-estimator", "费用与点数池测算"],
     ["/#pricing-usage", "点数计费说明"],
     ["/#offers", "试用与优惠"],
   ],
