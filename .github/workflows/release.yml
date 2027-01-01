@@ -271,10 +271,29 @@ jobs:
           deleted = sorted(rel for rel in remote_hashes if rel not in target_hashes)
           print(f"Diff summary: {len(changed)} changed/new, {len(deleted)} deleted")
 
+          nginx_csp_fix = (
+              "if [ -f /etc/nginx/sites-available/benchyard-www.conf ] && "
+              "grep -q \"script-src 'none'\" /etc/nginx/sites-available/benchyard-www.conf; then\n"
+              "  cp -a /etc/nginx/sites-available/benchyard-www.conf /etc/nginx/sites-available/benchyard-www.conf.csp.bak\n"
+              "  sed -i \"s/script-src 'none'/script-src 'self'/g\" /etc/nginx/sites-available/benchyard-www.conf\n"
+              "  if nginx -t; then\n"
+              "    systemctl reload nginx\n"
+              "    rm -f /etc/nginx/sites-available/benchyard-www.conf.csp.bak\n"
+              "    echo \"Updated benchyard-www.conf CSP script-src to 'self' and reloaded nginx\"\n"
+              "  else\n"
+              "    mv /etc/nginx/sites-available/benchyard-www.conf.csp.bak /etc/nginx/sites-available/benchyard-www.conf\n"
+              "    echo \"nginx -t failed; rolled back benchyard-www.conf\" >&2\n"
+              "    exit 1\n"
+              "  fi\n"
+              "fi\n"
+          )
+
           if not changed and not deleted:
               out = run_tat(
-                  'set -euo pipefail\ncurl -fsSI -H "Host: benchyard.cn" http://127.0.0.1/ | head -n 5\n',
-                  timeout=30,
+                  "set -euo pipefail\n"
+                  + nginx_csp_fix
+                  + 'curl -fsSI -H "Host: benchyard.cn" http://127.0.0.1/ | head -n 5\n',
+                  timeout=60,
               )
               print(out)
               print(f"{tag} already deployed (tree {expected_tree_sha})")
@@ -351,6 +370,7 @@ jobs:
                           'if [ -d /var/www/benchyard-cn ]; then mv /var/www/benchyard-cn "$PREV_DIR"; fi',
                           'mv "$NEXT_DIR" /var/www/benchyard-cn',
                           'rm -rf "$PREV_DIR"',
+                          nginx_csp_fix.rstrip("\n"),
                           'curl -fsSI -H "Host: benchyard.cn" http://127.0.0.1/ | head -n 5',
                           f'echo "Deployed {qtag} to /var/www/benchyard-cn (tree $GOT_TREE)"',
                       ]
@@ -440,7 +460,8 @@ jobs:
                   'if [ -d /var/www/benchyard-cn ]; then mv /var/www/benchyard-cn "$PREV_DIR"; fi\n'
                   'mv "$NEXT_DIR" /var/www/benchyard-cn\n'
                   'rm -rf "$PREV_DIR"\n'
-                  'curl -fsSI -H "Host: benchyard.cn" http://127.0.0.1/ | head -n 5\n'
+                  + nginx_csp_fix
+                  + 'curl -fsSI -H "Host: benchyard.cn" http://127.0.0.1/ | head -n 5\n'
                   f'echo "Deployed {qtag} to /var/www/benchyard-cn (tree $GOT_TREE)"\n'
               )
               out = run_tat(script, timeout=300)
