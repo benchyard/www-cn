@@ -252,6 +252,93 @@ figcaption {
   color: var(--fg);
   text-decoration: none;
   font: 650 23px var(--display);
+  white-space: nowrap;
+}
+.acahti-mark {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.acahti-mark-body {
+  fill: currentColor;
+}
+.acahti-mark-eye {
+  stroke: var(--bg);
+}
+.nav-partner {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.partner-wordmark {
+  font-family: var(--display);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.nav-trial-link {
+  color: var(--fg);
+}
+.trial-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.trial-cta-btn .acahti-mark {
+  width: 17px;
+  height: 17px;
+}
+.trial-lockup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 14px;
+  color: var(--fg);
+}
+.trial-lockup-brand,
+.trial-card-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.trial-lockup-brand .acahti-mark,
+.trial-lockup-brand .mark {
+  width: 18px;
+  height: 18px;
+}
+.trial-card-brand .acahti-mark,
+.trial-card-brand .mark {
+  width: 20px;
+  height: 20px;
+}
+.trial-lockup-x {
+  color: var(--muted);
+  font-weight: 500;
+}
+.trial-lockup-tag {
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.trial-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.trial-entry-head .trial-host {
+  margin-bottom: 0;
 }
 .mark {
   fill: currentColor;
@@ -271,11 +358,12 @@ figcaption {
   display: flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 9px;
+  padding: 0 7px;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--muted);
   font-weight: 500;
+  white-space: nowrap;
 }
 .desktop-nav a:hover {
   color: var(--accent);
@@ -1539,11 +1627,17 @@ figcaption {
   overflow: hidden;
 }
 .lede h1 {
-  max-width: 19ch;
+  max-width: none;
   margin-inline: auto;
-  font-size: clamp(42px, 6.6vw, 96px);
-  line-height: 0.98;
-  letter-spacing: -0.045em;
+  font-size: clamp(28px, 4.2vw, 56px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+@media (min-width: 900px) {
+  .lede h1,
+  .trial-page h1 {
+    white-space: nowrap;
+  }
 }
 .lede-tag {
   margin-top: clamp(16px, 2vw, 26px);
@@ -3799,8 +3893,9 @@ button:focus-visible {
 
 /* Joint trial guide: two-column cards, CSS mockups, light and dark. */
 .trial-page h1 {
-  max-width: 16ch;
-  font-size: clamp(34px, 5.4vw, 64px);
+  max-width: none;
+  font-size: clamp(28px, 3.8vw, 52px);
+  line-height: 1.1;
 }
 .trial-page section {
   padding-block: 56px;

@@ -10,10 +10,10 @@ export default {
     title: "面向智能体与团队的安全云端工作区。",
     tagline: "",
     lead: "在持久化工作区中运行您的编程智能体。当它们需要审批或完成任务时及时收到通知，随时在任意设备上审查并操作。",
-    trialCta: "联合试用 · 赠 5 席 + 20 点",
+    trialCta: "Acahti 联合试用 · 赠 5 席 + 20 点",
   },
   nav: [
-    ["trial", "联合试用"],
+    ["trial", "Acahti 联合试用"],
     ["workflow", "研发闭环"],
     ["acahti", "Acahti 联动"],
     ["workspace", "工作区"],

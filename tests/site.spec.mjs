@@ -259,15 +259,49 @@ test("joint trial top entry and guide on desktop", async ({ page }) => {
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
-  await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  const lineCount = async (selector) =>
+    page.locator(selector).evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const rects = [...range.getClientRects()].filter(
+        (r) => r.width > 1 && r.height > 1,
+      );
+      return new Set(rects.map((r) => Math.round(r.top / 4) * 4)).size;
+    });
+  for (const width of [1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    expect(await lineCount("h1"), `home h1 wraps at ${width}`).toBe(1);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+      `home overflows at ${width}`,
+    ).toBe(true);
+    await page.goto("/trial/");
+    await page.evaluate(() => document.fonts.ready);
+    expect(await lineCount("h1"), `trial h1 wraps at ${width}`).toBe(1);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+      `trial overflows at ${width}`,
+    ).toBe(true);
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   const firstNav = page.locator(".desktop-nav .nav-label > a").first();
-  await expect(firstNav).toHaveText("联合试用");
+  await expect(firstNav).toContainText("Acahti");
+  await expect(firstNav).toContainText("联合试用");
+  await expect(firstNav.locator("svg.acahti-mark")).toHaveCount(1);
   await expect(firstNav).toHaveAttribute("href", "/trial/");
-  await expect(
-    page.getByRole("link", { name: "联合试用 · 赠 5 席 + 20 点" }),
-  ).toHaveAttribute("href", "/trial/");
+  const heroTrialCta = page.locator(".trial-cta-btn");
+  await expect(heroTrialCta).toContainText("Acahti");
+  await expect(heroTrialCta).toContainText("联合试用 · 赠 5 席 + 20 点");
+  await expect(heroTrialCta.locator("svg.acahti-mark")).toHaveCount(1);
+  await expect(heroTrialCta).toHaveAttribute("href", "/trial/");
   await firstNav.click();
   await expect(page).toHaveURL(/\/trial\/$/);
   await page.evaluate(() => document.fonts.ready);
@@ -275,13 +309,19 @@ test("joint trial top entry and guide on desktop", async ({ page }) => {
   await expect(page.locator("h1")).toHaveText(
     "Acahti × Benchyard 联合试用指南",
   );
+  await expect(page.locator(".trial-lockup svg.acahti-mark")).toHaveCount(1);
+  await expect(page.locator(".trial-lockup svg.mark")).toHaveCount(1);
   await expect(page.locator(".trial-entry")).toHaveCount(2);
+  await expect(page.locator(".trial-entry svg.acahti-mark")).toHaveCount(1);
+  await expect(page.locator(".trial-entry svg.mark")).toHaveCount(1);
   await expect(page.locator(".trial-step")).toHaveCount(3);
   await expect(page.locator(".trial-resource")).toHaveCount(4);
   const firstFooterNav = page
     .locator("footer nav[aria-label='产品'] a")
     .first();
-  await expect(firstFooterNav).toHaveText("联合试用");
+  await expect(firstFooterNav).toContainText("Acahti");
+  await expect(firstFooterNav).toContainText("联合试用");
+  await expect(firstFooterNav.locator("svg.acahti-mark")).toHaveCount(1);
   await expect(firstFooterNav).toHaveAttribute("href", "/trial/");
   const compare = page.locator(".trial-compare");
   await expect(compare.locator("tbody tr")).toHaveCount(3);
@@ -323,7 +363,9 @@ for (const [width, height] of [
       await page.goto("/");
       await page.locator(".mobile-nav summary").click();
       const firstMobileLink = page.locator(".mobile-nav nav a").first();
-      await expect(firstMobileLink).toHaveText("联合试用");
+      await expect(firstMobileLink).toContainText("Acahti");
+      await expect(firstMobileLink).toContainText("联合试用");
+      await expect(firstMobileLink.locator("svg.acahti-mark")).toHaveCount(1);
       await expect(firstMobileLink).toHaveAttribute("href", "/trial/");
       await firstMobileLink.click();
       await expect(page).toHaveURL(/\/trial\/$/);

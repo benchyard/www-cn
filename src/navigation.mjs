@@ -1,3 +1,5 @@
+import { acahtiMark } from "./brand.mjs";
+
 export const destinations = {
   trial: [
     ["/trial/", "联合试用总览（赠 5 席 + 20 点）"],
@@ -53,11 +55,15 @@ export const destinations = {
   ],
 };
 export const topHref = (id) => (id === "trial" ? "/trial/" : `/#${id}`);
+export const navLabel = (id, label) =>
+  id === "trial"
+    ? `<span class="nav-partner">${acahtiMark}<span class="partner-wordmark">Acahti</span><span>联合试用</span></span>`
+    : label;
 export function navigation(items, prefix) {
   return items
     .map(
       ([id, label]) =>
-        `<li class="nav-item" data-nav-item><div class="nav-label"><a href="${topHref(id)}">${label}</a><button type="button" class="nav-toggle" aria-label="${label}子菜单" aria-expanded="false" aria-controls="${prefix}-${id}" hidden><svg class="nav-chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="m4.5 6.25 3.5 3.5 3.5-3.5"/></svg></button></div><ul class="nav-panel" id="${prefix}-${id}" hidden>${destinations[id].map(([href, name]) => `<li><a href="${href}">${name.replaceAll("&", "&amp;")}</a></li>`).join("")}</ul></li>`,
+        `<li class="nav-item" data-nav-item><div class="nav-label"><a href="${topHref(id)}"${id === "trial" ? ' class="nav-trial-link"' : ""}>${navLabel(id, label)}</a><button type="button" class="nav-toggle" aria-label="${label}子菜单" aria-expanded="false" aria-controls="${prefix}-${id}" hidden><svg class="nav-chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="m4.5 6.25 3.5 3.5 3.5-3.5"/></svg></button></div><ul class="nav-panel" id="${prefix}-${id}" hidden>${destinations[id].map(([href, name]) => `<li><a href="${href}">${name.replaceAll("&", "&amp;")}</a></li>`).join("")}</ul></li>`,
     )
     .join("");
 }
