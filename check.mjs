@@ -88,6 +88,14 @@ for (const [route, { name, html }] of pages) {
         ].includes(href)
       )
         continue;
+      if (
+        route === "/trial/" &&
+        [
+          "https://app.acahti.dev/login?mode=signup",
+          "https://console.benchyard.cn/api/auth/sso/acahti-cloud/start",
+        ].includes(href)
+      )
+        continue;
       // A legal page may cite the official instrument it names. Marketing
       // pages stay on this site, the console, and the contact address.
       if (route.startsWith("/legal/") && url.protocol === "https:") continue;

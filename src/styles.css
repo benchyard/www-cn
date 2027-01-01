@@ -312,6 +312,15 @@ figcaption {
 .btn-primary:hover {
   filter: brightness(1.1);
 }
+.btn-quiet {
+  background: var(--surface);
+  color: var(--fg);
+  border-color: var(--line-strong);
+}
+.btn-quiet:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .btn-text {
   border-color: transparent;
 }
@@ -3785,5 +3794,210 @@ button:focus-visible {
   }
   .acahti-actions .btn {
     width: 100%;
+  }
+}
+
+/* Joint trial guide: two-column cards, CSS mockups, light and dark. */
+.trial-page h1 {
+  max-width: 16ch;
+  font-size: clamp(34px, 5.4vw, 64px);
+}
+.trial-page section {
+  padding-block: 56px;
+}
+.trial-hero {
+  padding: clamp(40px, 6vw, 80px) 0 28px;
+}
+.trial-hero .lead {
+  max-width: 62ch;
+}
+.trial-hero .actions {
+  margin-top: 28px;
+}
+.trial-hero .btn,
+.trial-entry .btn {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+  max-width: 100%;
+}
+.trial-entries,
+.trial-steps,
+.trial-resources {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trial-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.trial-entry,
+.trial-step,
+.trial-resource {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+}
+.trial-entry {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+.band .trial-resource,
+.band .trial-entry {
+  background: var(--bg);
+}
+.trial-host {
+  font: 500 12px/1.4 var(--mono);
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.trial-entry h3,
+.trial-step h3,
+.trial-resource h3,
+.trial-compare h3 {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+.trial-entry p,
+.trial-step p,
+.trial-resource p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.68;
+}
+.trial-entry .btn {
+  margin-top: auto;
+  align-self: stretch;
+}
+.trial-entry .note {
+  margin-top: 12px;
+}
+.trial-mock {
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.trial-mock-bar {
+  padding: 8px 12px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: 500 12px/1.4 var(--mono);
+}
+.trial-mock-body {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+.trial-mock-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.trial-mock-row span {
+  color: var(--muted);
+}
+.trial-mock-action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+}
+.trial-compare {
+  margin-top: 36px;
+}
+.trial-compare h3 {
+  margin-bottom: 8px;
+}
+.trial-compare .table-scroll th,
+.trial-compare .table-scroll td {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .trial-steps {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .trial-page h1 {
+    max-width: none;
+    font-size: clamp(30px, 8.4vw, 42px);
+  }
+  .trial-entries,
+  .trial-resources {
+    grid-template-columns: 1fr;
+  }
+  .trial-hero .actions,
+  .lede .actions {
+    flex-direction: column;
+  }
+  .trial-hero .btn,
+  .lede .actions .btn {
+    width: 100%;
+  }
+  .trial-entry,
+  .trial-step,
+  .trial-resource {
+    padding: 18px 16px;
+  }
+  .trial-compare .table-scroll table,
+  .trial-compare .table-scroll tbody {
+    display: block;
+    width: 100%;
+    background: transparent;
+  }
+  .trial-compare .table-scroll thead {
+    display: none;
+  }
+  .trial-compare .table-scroll tbody {
+    display: grid;
+    gap: 12px;
+  }
+  .trial-compare .table-scroll tr {
+    display: grid;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .trial-compare .table-scroll th,
+  .trial-compare .table-scroll td {
+    display: grid;
+    gap: 4px;
+    padding: 12px 14px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+  .trial-compare .table-scroll th {
+    background: var(--surface-2);
+    font-size: 14px;
+  }
+  .trial-compare .table-scroll td:last-child {
+    border-bottom: 0;
+  }
+  .trial-compare .table-scroll td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
   }
 }

@@ -4,6 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { policies } from "../content/legal.mjs";
 const routes = [
   "/",
+  "/trial/",
   "/guides/",
   "/guides/getting-started/",
   "/guides/agents/",
@@ -33,6 +34,25 @@ for (const theme of ["light", "dark"])
         await expect(page.locator("script")).toHaveCount(route === "/" ? 3 : 1);
         if (width === 360 || width === 390 || width === 1280) {
           if (route === "/") {
+            await page.evaluate(async () => {
+              const imgs = [...document.querySelectorAll("img")];
+              for (const img of imgs) {
+                img.loading = "eager";
+              }
+              await Promise.all(
+                imgs.map(async (img) => {
+                  if (!img.complete) {
+                    await new Promise((resolve) => {
+                      img.addEventListener("load", resolve, { once: true });
+                      img.addEventListener("error", resolve, { once: true });
+                    });
+                  }
+                  if (img.decode) {
+                    await img.decode().catch(() => {});
+                  }
+                }),
+              );
+            });
             await mkdir(
               browserName === "chromium"
                 ? "docs/screenshots"
@@ -233,6 +253,101 @@ test("the script, the board and cache headers", async ({ request }) => {
     );
   expect((await request.get("/does-not-exist/")).status()).toBe(404);
 });
+test("joint trial top entry and guide on desktop", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/");
+  const firstNav = page.locator(".desktop-nav .nav-label > a").first();
+  await expect(firstNav).toHaveText("联合试用");
+  await expect(firstNav).toHaveAttribute("href", "/trial/");
+  await expect(
+    page.getByRole("link", { name: "联合试用 · 赠 5 席 + 20 点" }),
+  ).toHaveAttribute("href", "/trial/");
+  await firstNav.click();
+  await expect(page).toHaveURL(/\/trial\/$/);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveText(
+    "Acahti × Benchyard 联合试用指南",
+  );
+  await expect(page.locator(".trial-entry")).toHaveCount(2);
+  await expect(page.locator(".trial-step")).toHaveCount(3);
+  await expect(page.locator(".trial-resource")).toHaveCount(4);
+  const firstFooterNav = page
+    .locator("footer nav[aria-label='产品'] a")
+    .first();
+  await expect(firstFooterNav).toHaveText("联合试用");
+  await expect(firstFooterNav).toHaveAttribute("href", "/trial/");
+  const compare = page.locator(".trial-compare");
+  await expect(compare.locator("tbody tr")).toHaveCount(3);
+  await expect(compare).toContainText("建队 10 点 + 首次进入 Benchyard 10 点");
+  await expect(compare).toContainText(
+    "30 天有效，未使用部分到期自动失效且不结转",
+  );
+  await expect(compare).toContainText(
+    "宽限期 14 天；期满后仍超过 3 人且未升级付费方案的团队转为只读归档",
+  );
+  expect(
+    await compare
+      .locator(".table-scroll")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    "trial comparison table overflows on desktop",
+  ).toBe(true);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+  ).toBe(true);
+  expect(errors).toEqual([]);
+});
+for (const [width, height] of [
+  [390, 844],
+  [360, 800],
+])
+  for (const theme of ["light", "dark"])
+    test(`joint trial guide on a ${width}px ${theme} phone`, async ({
+      page,
+    }) => {
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+      });
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      await page.goto("/");
+      await page.locator(".mobile-nav summary").click();
+      const firstMobileLink = page.locator(".mobile-nav nav a").first();
+      await expect(firstMobileLink).toHaveText("联合试用");
+      await expect(firstMobileLink).toHaveAttribute("href", "/trial/");
+      await firstMobileLink.click();
+      await expect(page).toHaveURL(/\/trial\/$/);
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator("h1")).toHaveCount(1);
+      await expect(page.locator(".trial-entry")).toHaveCount(2);
+      await expect(page.locator(".trial-step")).toHaveCount(3);
+      await expect(page.locator(".trial-resource")).toHaveCount(4);
+      const compareScroll = page.locator(".trial-compare .table-scroll");
+      await expect(compareScroll.locator("tbody tr")).toHaveCount(3);
+      expect(
+        await compareScroll.evaluate(
+          (el) => el.scrollWidth <= el.clientWidth + 1,
+        ),
+        `/trial/ comparison table overflows at ${width} ${theme}`,
+      ).toBe(true);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth + 1,
+        ),
+        `/trial/ overflows at ${width} ${theme}`,
+      ).toBe(true);
+      expect(errors).toEqual([]);
+    });
 test("a business can contact Benchyard from the homepage", async ({ page }) => {
   for (const width of [1120, 1280]) {
     await page.setViewportSize({ width, height: 900 });

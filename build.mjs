@@ -27,6 +27,7 @@ import {
   renderGuide,
   renderLegal,
   renderGuideIndex,
+  renderTrial,
   site,
 } from "./src/page.mjs";
 import { renderCloud } from "./src/cloud-computers.mjs";
@@ -130,6 +131,12 @@ await writeFile(
   renderCloud(locale, { asset }),
 );
 pages.push("/cloud-computers/");
+await mkdir(new URL("trial/", out), { recursive: true });
+await writeFile(
+  new URL("trial/index.html", out),
+  renderTrial(locale, { asset }),
+);
+pages.push("/trial/");
 await mkdir(new URL("guides/", out), { recursive: true });
 await writeFile(
   new URL("guides/index.html", out),

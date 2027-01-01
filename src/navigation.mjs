@@ -1,4 +1,10 @@
 export const destinations = {
+  trial: [
+    ["/trial/", "联合试用总览（赠 5 席 + 20 点）"],
+    ["/trial/#entries", "两大平台入口"],
+    ["/trial/#steps", "三步极速上手"],
+    ["/trial/#resources", "赠送资源与到期规则"],
+  ],
   workflow: [
     ["/#workflow", "四步研发闭环"],
     ["/#demo", "私有预览交互回放"],
@@ -46,11 +52,12 @@ export const destinations = {
     ["/guides/security/", "安全指南"],
   ],
 };
+export const topHref = (id) => (id === "trial" ? "/trial/" : `/#${id}`);
 export function navigation(items, prefix) {
   return items
     .map(
       ([id, label]) =>
-        `<li class="nav-item" data-nav-item><div class="nav-label"><a href="/#${id}">${label}</a><button type="button" class="nav-toggle" aria-label="${label}子菜单" aria-expanded="false" aria-controls="${prefix}-${id}" hidden><svg class="nav-chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="m4.5 6.25 3.5 3.5 3.5-3.5"/></svg></button></div><ul class="nav-panel" id="${prefix}-${id}" hidden>${destinations[id].map(([href, name]) => `<li><a href="${href}">${name.replaceAll("&", "&amp;")}</a></li>`).join("")}</ul></li>`,
+        `<li class="nav-item" data-nav-item><div class="nav-label"><a href="${topHref(id)}">${label}</a><button type="button" class="nav-toggle" aria-label="${label}子菜单" aria-expanded="false" aria-controls="${prefix}-${id}" hidden><svg class="nav-chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="m4.5 6.25 3.5 3.5 3.5-3.5"/></svg></button></div><ul class="nav-panel" id="${prefix}-${id}" hidden>${destinations[id].map(([href, name]) => `<li><a href="${href}">${name.replaceAll("&", "&amp;")}</a></li>`).join("")}</ul></li>`,
     )
     .join("");
 }

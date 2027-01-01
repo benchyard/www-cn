@@ -144,7 +144,7 @@ test("positioning, section order, domestic-only models and no-script setup", asy
     page
       .getByRole("navigation", { name: "主导航", exact: true })
       .getByRole("link"),
-  ).toHaveCount(8);
+  ).toHaveCount(9);
   await context.close();
 });
 
