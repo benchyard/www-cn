@@ -122,6 +122,8 @@ test("positioning, section order, domestic-only models and no-script setup", asy
       .evaluateAll((els) => els.map((el) => el.id)),
   ).toEqual([
     "top",
+    "workflow",
+    "acahti",
     "workspace",
     "notifications",
     "agents",
@@ -142,8 +144,71 @@ test("positioning, section order, domestic-only models and no-script setup", asy
     page
       .getByRole("navigation", { name: "主导航", exact: true })
       .getByRole("link"),
-  ).toHaveCount(6);
+  ).toHaveCount(8);
   await context.close();
+});
+
+test("workflow, Acahti Cloud linkage links and pool estimator math", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/#pricing");
+  for (const href of [
+    "https://app.acahti.dev",
+    "https://acahti.dev/zh/",
+    "https://argos.acahti.dev/zh/",
+  ]) {
+    await expect(page.locator(`a[href="${href}"]`).first()).toBeVisible();
+  }
+  await expect(page.locator("#agents")).toContainText("Qwen Code");
+  await expect(page.locator("#agents")).toContainText("TokenFact");
+  const est = page.locator("[data-pool-estimator]");
+  await expect(est.locator('[data-pool-out="people-total"]')).toHaveText(
+    "6 位自然人",
+  );
+  await expect(est.locator('[data-pool-out="seat-fee"]')).toHaveText("¥266");
+  await expect(est.locator('[data-pool-out="returned-credits"]')).toHaveText(
+    "180 点",
+  );
+  await expect(est.locator('[data-pool-out="savings"]')).toHaveText("¥84");
+  await expect(est.locator('[data-pool-out="net-seat-fee"]')).toHaveText("¥86");
+  await expect(est.locator('[data-pool-out="total-monthly"]')).toHaveText(
+    "¥366",
+  );
+  await expect(est.locator('[data-pool-out="pool-balance"]')).toHaveText(
+    "280 点",
+  );
+  await est.locator('[data-pool-input="joint"]').fill("2");
+  await est.locator('[data-pool-input="acahti"]').fill("1");
+  await expect(est.locator('[data-pool-out="people-total"]')).toHaveText(
+    "3 位自然人",
+  );
+  await expect(est.locator('[data-pool-out="seat-fee"]')).toHaveText("¥0");
+  await expect(est.locator('[data-pool-out="returned-credits"]')).toHaveText(
+    "0 点",
+  );
+  await expect(est.locator('[data-pool-out="total-monthly"]')).toHaveText(
+    "¥100",
+  );
+  await expect(est.locator('[data-pool-out="pool-balance"]')).toHaveText(
+    "100 点",
+  );
+  await est.locator('[data-pool-input="benchyard"]').fill("1");
+  await expect(est.locator('[data-pool-out="people-total"]')).toHaveText(
+    "4 位自然人",
+  );
+  await expect(est.locator('[data-pool-out="seat-fee"]')).toHaveText("¥168");
+  await expect(est.locator('[data-pool-out="returned-credits"]')).toHaveText(
+    "115 点",
+  );
+  await expect(est.locator('[data-pool-out="savings"]')).toHaveText("¥42");
+  await expect(est.locator('[data-pool-out="net-seat-fee"]')).toHaveText("¥53");
+  await expect(est.locator('[data-pool-out="total-monthly"]')).toHaveText(
+    "¥268",
+  );
+  await expect(est.locator('[data-pool-out="pool-balance"]')).toHaveText(
+    "215 点",
+  );
 });
 
 test("touch events open the menu and select setup without hover", async ({

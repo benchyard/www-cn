@@ -398,3 +398,66 @@
   root.classList.add("rp-on");
   reset();
 })();
+(() => {
+  const est = document.querySelector("[data-pool-estimator]");
+  if (!est) return;
+  const get = (k) => est.querySelector(`[data-pool-input="${k}"]`);
+  const set = (k, v) => {
+    const el = est.querySelector(`[data-pool-out="${k}"]`);
+    if (el) el.textContent = v;
+  };
+  const jIn = get("joint"),
+    aIn = get("acahti"),
+    bIn = get("benchyard"),
+    tIn = get("topup");
+  const rBar = est.querySelector('[data-pool-bar="returned"]'),
+    tBar = est.querySelector('[data-pool-bar="topup"]');
+  const fmt = (n) => n.toLocaleString("zh-CN");
+  const update = () => {
+    const j = jIn.valueAsNumber || 0,
+      a = aIn.valueAsNumber || 0,
+      b = bIn.valueAsNumber || 0,
+      top = tIn.valueAsNumber || 0;
+    const totalPeople = j + a + b;
+    const isFree = totalPeople <= 3;
+    const seatFee = isFree ? 0 : j * 49 + a * 35 + b * 35;
+    const returned = isFree ? 0 : j * 35 + a * 20 + b * 25;
+    const savings = isFree ? 0 : j * 21;
+    const net = seatFee - returned;
+    const totalPay = seatFee + top;
+    const totalPool = returned + top;
+    set("joint-count", `${j} 人`);
+    set("acahti-count", `${a} 人`);
+    set("benchyard-count", `${b} 人`);
+    set("topup-count", `${top} 点`);
+    set("people-total", `${totalPeople} 位自然人`);
+    set(
+      "mode-notice",
+      isFree ? est.dataset.freeNotice : est.dataset.paidNotice,
+    );
+    set("total-monthly", `¥${fmt(totalPay)}`);
+    set("seat-fee", `¥${fmt(seatFee)}`);
+    set("returned-credits", `${fmt(returned)} 点`);
+    set("topup-credits", `${fmt(top)} 点`);
+    set("savings", `¥${fmt(savings)}`);
+    set("net-seat-fee", `¥${fmt(net)}`);
+    set("pool-balance", `${fmt(totalPool)} 点`);
+    set(
+      "annual-note",
+      isFree
+        ? "团队不超过 3 位自然人免席位月租；满 4 人后选择全栈联合席位可享年付 ¥499 / 人 / 年。"
+        : j > 0
+          ? `全栈联合席位（${j} 人）年付约 ¥${fmt(j * 499)} / 年（¥499 / 人 / 年，较月付再省 ¥${fmt(j * 89)} / 年）`
+          : "提示：将研发角色切换为全栈联合席位（¥49 / 人 / 月，年付 ¥499 / 人 / 年）可比双产品单买立省 30%。",
+    );
+    rBar.style.flexGrow = returned;
+    tBar.style.flexGrow = top;
+    rBar.parentElement.classList.toggle("is-empty", totalPool === 0);
+  };
+  for (const input of [jIn, aIn, bIn, tIn]) {
+    input.addEventListener("input", update);
+    input.addEventListener("change", update);
+  }
+  addEventListener("pageshow", update);
+  update();
+})();

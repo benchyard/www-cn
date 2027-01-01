@@ -99,12 +99,17 @@ jobs:
 
       - name: Atomic rollout to benchyard.cn edge via Tencent Cloud TAT
         env:
+          GH_TOKEN: ${{ github.token }}
           TENCENT_CLOUD_SECRETID: ${{ secrets.TENCENT_CLOUD_SECRETID }}
           TENCENT_CLOUD_SECRETKEY: ${{ secrets.TENCENT_CLOUD_SECRETKEY }}
           BENCHYARD_EDGE_INSTANCE_ID: ${{ secrets.BENCHYARD_EDGE_INSTANCE_ID }}
           RELEASE_TAG: ${{ steps.meta.outputs.tag }}
           REPO: ${{ github.repository }}
         run: |
+          gh release download "$RELEASE_TAG" -R "$REPO" -p www-cn-dist.tar.gz --clobber
+          EXPECTED_SHA256="$(sha256sum www-cn-dist.tar.gz | awk '{print $1}')"
+          rm -f www-cn-dist.tar.gz
+          export EXPECTED_SHA256
           python3 - <<'PY'
           import base64, hashlib, hmac, json, os, shlex, sys, time, urllib.request
           from datetime import datetime, timezone
@@ -114,6 +119,7 @@ jobs:
           inst = os.environ.get("BENCHYARD_EDGE_INSTANCE_ID", "").strip()
           tag = os.environ["RELEASE_TAG"].strip()
           repo = os.environ["REPO"].strip()
+          expected_sha = os.environ["EXPECTED_SHA256"].strip()
           if not (sid and skey and inst):
               print("Edge TAT credentials not configured; skipping live rollout.")
               sys.exit(0)
@@ -141,13 +147,20 @@ jobs:
                   return json.loads(r.read().decode())
 
           url = f"https://github.com/{repo}/releases/download/{tag}/www-cn-dist.tar.gz"
+          mirror_url = f"https://ghfast.top/{url}"
           qurl = shlex.quote(url)
+          qmurl = shlex.quote(mirror_url)
+          qsha = shlex.quote(expected_sha)
           script = f"""set -euo pipefail
           TMP_TAR="$(mktemp /tmp/www-cn-dist.XXXXXX.tar.gz)"
           NEXT_DIR="/var/www/benchyard-cn.next-$$"
           PREV_DIR="/var/www/benchyard-cn.prev-$$"
           trap 'rm -f "$TMP_TAR"; rm -rf "$NEXT_DIR" "$PREV_DIR"' EXIT
-          curl -fsSL --retry 3 --retry-delay 2 -o "$TMP_TAR" {qurl}
+          if ! curl -fsSL --connect-timeout 8 --max-time 25 --retry 1 --retry-delay 1 -o "$TMP_TAR" {qurl}; then
+            echo "Direct GitHub download failed; falling back to ghfast.top mirror..."
+            curl -fsSL --connect-timeout 10 --max-time 60 --retry 2 --retry-delay 2 -o "$TMP_TAR" {qmurl}
+          fi
+          echo {qsha}"  $TMP_TAR" | sha256sum -c -
           mkdir -p "$NEXT_DIR"
           tar -xzf "$TMP_TAR" -C "$NEXT_DIR"
           test -s "$NEXT_DIR/index.html"
@@ -165,14 +178,14 @@ jobs:
               "Content": base64.b64encode(script.encode()).decode(),
               "InstanceIds": [inst],
               "CommandType": "SHELL",
-              "Timeout": 120,
+              "Timeout": 180,
           })
           err = inv.get("Response", {}).get("Error")
           if err:
               raise SystemExit(f"TAT RunCommand error: {err}")
           inv_id = inv["Response"]["InvocationId"]
           print("Started TAT Invocation:", inv_id)
-          for _ in range(40):
+          for _ in range(65):
               time.sleep(3)
               res = tc_call("DescribeInvocationTasks", {
                   "Filters": [{"Name": "invocation-id", "Values": [inv_id]}],
