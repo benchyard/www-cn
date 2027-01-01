@@ -1,37 +1,37 @@
 [
   {
     "width": 320,
-    "routes": 6,
+    "routes": 7,
     "overflow": false
   },
   {
     "width": 360,
-    "routes": 6,
+    "routes": 7,
     "overflow": false
   },
   {
     "width": 390,
-    "routes": 6,
+    "routes": 7,
     "overflow": false
   },
   {
     "width": 768,
-    "routes": 6,
+    "routes": 7,
     "overflow": false
   },
   {
     "width": 1024,
-    "routes": 6,
+    "routes": 7,
     "overflow": false
   },
   {
     "width": 1280,
-    "routes": 6,
+    "routes": 7,
     "overflow": false
   },
   {
     "width": 1440,
-    "routes": 6,
+    "routes": 7,
     "overflow": false
   }
 ]
