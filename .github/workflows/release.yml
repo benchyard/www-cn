@@ -106,12 +106,30 @@ jobs:
           RELEASE_TAG: ${{ steps.meta.outputs.tag }}
           REPO: ${{ github.repository }}
         run: |
-          gh release download "$RELEASE_TAG" -R "$REPO" -p www-cn-dist.tar.gz --clobber
-          EXPECTED_SHA256="$(sha256sum www-cn-dist.tar.gz | awk '{print $1}')"
-          rm -f www-cn-dist.tar.gz
-          export EXPECTED_SHA256
+          set -euo pipefail
+          TARGET_DIST="$(mktemp -d /tmp/www-cn-target.XXXXXX)"
+          TMP_ARCHIVE="$(mktemp /tmp/www-cn-dist.XXXXXX.tar.gz)"
+          trap 'rm -f "$TMP_ARCHIVE"; rm -rf "$TARGET_DIST"' EXIT
+          gh release download "$RELEASE_TAG" -R "$REPO" -p www-cn-dist.tar.gz -O "$TMP_ARCHIVE" --clobber
+          ARCHIVE_SHA256="$(sha256sum "$TMP_ARCHIVE" | awk '{print $1}')"
+          ARCHIVE_SIZE="$(stat -c %s "$TMP_ARCHIVE")"
+          tar -xzf "$TMP_ARCHIVE" -C "$TARGET_DIST"
+          test -s "$TARGET_DIST/index.html"
+          export ARCHIVE_SHA256 ARCHIVE_SIZE TARGET_DIST
           python3 - <<'PY'
-          import base64, hashlib, hmac, json, os, shlex, sys, time, urllib.request
+          import base64
+          import gzip
+          import hashlib
+          import hmac
+          import io
+          import json
+          import os
+          import shlex
+          import sys
+          import tarfile
+          import time
+          import urllib.error
+          import urllib.request
           from datetime import datetime, timezone
 
           sid = os.environ.get("TENCENT_CLOUD_SECRETID", "").strip()
@@ -119,10 +137,13 @@ jobs:
           inst = os.environ.get("BENCHYARD_EDGE_INSTANCE_ID", "").strip()
           tag = os.environ["RELEASE_TAG"].strip()
           repo = os.environ["REPO"].strip()
-          expected_sha = os.environ["EXPECTED_SHA256"].strip()
+          archive_sha = os.environ["ARCHIVE_SHA256"].strip()
+          archive_size = int(os.environ["ARCHIVE_SIZE"].strip())
+          target_dist = os.environ["TARGET_DIST"].strip()
           if not (sid and skey and inst):
               print("Edge TAT credentials not configured; skipping live rollout.")
               sys.exit(0)
+
 
           def tc_call(action, body_dict):
               service, version, region = "tat", "2020-10-28", "ap-beijing"
@@ -136,68 +157,292 @@ jobs:
               cr = f"POST\n/\n\n{ch}\n{sh}\n{hashlib.sha256(payload.encode()).hexdigest()}"
               cs = f"{date}/{service}/tc3_request"
               sts = f"TC3-HMAC-SHA256\n{ts}\n{cs}\n{hashlib.sha256(cr.encode()).hexdigest()}"
-              def sign(k, m): return hmac.new(k, m.encode("utf-8"), hashlib.sha256).digest()
-              sig = hmac.new(sign(sign(sign(("TC3" + skey).encode(), date), service), "tc3_request"), sts.encode(), hashlib.sha256).hexdigest()
-              req = urllib.request.Request(f"https://{host}", data=payload.encode(), headers={
-                  "Authorization": f"TC3-HMAC-SHA256 Credential={sid}/{cs}, SignedHeaders={sh}, Signature={sig}",
-                  "Content-Type": ct, "Host": host, "X-TC-Action": action,
-                  "X-TC-Timestamp": str(ts), "X-TC-Version": version, "X-TC-Region": region,
-              })
+
+              def sign(k, m):
+                  return hmac.new(k, m.encode("utf-8"), hashlib.sha256).digest()
+
+              sig = hmac.new(
+                  sign(sign(sign(("TC3" + skey).encode(), date), service), "tc3_request"),
+                  sts.encode(),
+                  hashlib.sha256,
+              ).hexdigest()
+              req = urllib.request.Request(
+                  f"https://{host}",
+                  data=payload.encode(),
+                  headers={
+                      "Authorization": f"TC3-HMAC-SHA256 Credential={sid}/{cs}, SignedHeaders={sh}, Signature={sig}",
+                      "Content-Type": ct,
+                      "Host": host,
+                      "X-TC-Action": action,
+                      "X-TC-Timestamp": str(ts),
+                      "X-TC-Version": version,
+                      "X-TC-Region": region,
+                  },
+              )
               with urllib.request.urlopen(req, timeout=20) as r:
                   return json.loads(r.read().decode())
 
-          url = f"https://github.com/{repo}/releases/download/{tag}/www-cn-dist.tar.gz"
-          mirror_url = f"https://ghfast.top/{url}"
-          qurl = shlex.quote(url)
-          qmurl = shlex.quote(mirror_url)
-          qsha = shlex.quote(expected_sha)
-          script = f"""set -euo pipefail
-          TMP_TAR="$(mktemp /tmp/www-cn-dist.XXXXXX.tar.gz)"
-          NEXT_DIR="/var/www/benchyard-cn.next-$$"
-          PREV_DIR="/var/www/benchyard-cn.prev-$$"
-          trap 'rm -f "$TMP_TAR"; rm -rf "$NEXT_DIR" "$PREV_DIR"' EXIT
-          if ! curl -fsSL --connect-timeout 8 --max-time 25 --retry 1 --retry-delay 1 -o "$TMP_TAR" {qurl}; then
-            echo "Direct GitHub download failed; falling back to ghfast.top mirror..."
-            curl -fsSL --connect-timeout 10 --max-time 60 --retry 2 --retry-delay 2 -o "$TMP_TAR" {qmurl}
-          fi
-          echo {qsha}"  $TMP_TAR" | sha256sum -c -
-          mkdir -p "$NEXT_DIR"
-          tar -xzf "$TMP_TAR" -C "$NEXT_DIR"
-          test -s "$NEXT_DIR/index.html"
-          chown -R www-data:www-data "$NEXT_DIR"
-          if [ -d /var/www/benchyard-cn ]; then
-            mv /var/www/benchyard-cn "$PREV_DIR"
-          fi
-          mv "$NEXT_DIR" /var/www/benchyard-cn
-          rm -rf "$PREV_DIR"
-          curl -fsSI -H "Host: benchyard.cn" http://127.0.0.1/ | head -n 5
-          echo "Deployed {shlex.quote(tag)} to /var/www/benchyard-cn"
-          """
 
-          inv = tc_call("RunCommand", {
-              "Content": base64.b64encode(script.encode()).decode(),
-              "InstanceIds": [inst],
-              "CommandType": "SHELL",
-              "Timeout": 180,
-          })
-          err = inv.get("Response", {}).get("Error")
-          if err:
-              raise SystemExit(f"TAT RunCommand error: {err}")
-          inv_id = inv["Response"]["InvocationId"]
-          print("Started TAT Invocation:", inv_id)
-          for _ in range(65):
-              time.sleep(3)
-              res = tc_call("DescribeInvocationTasks", {
-                  "Filters": [{"Name": "invocation-id", "Values": [inv_id]}],
-                  "HideOutput": False,
-              })
-              tasks = res.get("Response", {}).get("InvocationTaskSet", [])
-              if tasks and tasks[0].get("TaskStatus") in ("SUCCESS", "FAILED", "TIMEOUT", "CANCELLED"):
-                  tr = tasks[0].get("TaskResult", {})
-                  out = base64.b64decode(tr.get("Output") or "").decode("utf-8", "ignore")
+          def run_tat(script, timeout=180):
+              inv = tc_call(
+                  "RunCommand",
+                  {
+                      "Content": base64.b64encode(script.encode("utf-8")).decode("ascii"),
+                      "InstanceIds": [inst],
+                      "CommandType": "SHELL",
+                      "Timeout": timeout,
+                  },
+              )
+              err = inv.get("Response", {}).get("Error")
+              if err:
+                  raise SystemExit(f"TAT RunCommand error: {err}")
+              inv_id = inv["Response"]["InvocationId"]
+              print(f"Started TAT Invocation: {inv_id} (timeout={timeout}s)", flush=True)
+              deadline = time.monotonic() + timeout + 15
+              while time.monotonic() < deadline:
+                  time.sleep(3)
+                  res = tc_call(
+                      "DescribeInvocationTasks",
+                      {
+                          "Filters": [{"Name": "invocation-id", "Values": [inv_id]}],
+                          "HideOutput": False,
+                      },
+                  )
+                  tasks = res.get("Response", {}).get("InvocationTaskSet", [])
+                  if tasks and tasks[0].get("TaskStatus") in (
+                      "SUCCESS",
+                      "FAILED",
+                      "TIMEOUT",
+                      "CANCELLED",
+                  ):
+                      tr = tasks[0].get("TaskResult", {})
+                      out = base64.b64decode(tr.get("Output") or "").decode(
+                          "utf-8", "ignore"
+                      )
+                      if tasks[0]["TaskStatus"] != "SUCCESS" or tr.get("ExitCode", 1) != 0:
+                          print(out, flush=True)
+                          raise SystemExit(
+                              f"TAT rollout failed: status={tasks[0]['TaskStatus']} exit={tr.get('ExitCode')}"
+                          )
+                      return out
+              raise SystemExit(f"Timed out waiting for TAT invocation {inv_id}")
+
+
+          def file_sha256(path):
+              h = hashlib.sha256()
+              with open(path, "rb") as f:
+                  while chunk := f.read(1024 * 1024):
+                      h.update(chunk)
+              return h.hexdigest()
+
+
+          target_hashes = {}
+          for root, _, files in os.walk(target_dist):
+              for name in files:
+                  full = os.path.join(root, name)
+                  rel = os.path.relpath(full, target_dist).replace(os.sep, "/")
+                  target_hashes[rel] = file_sha256(full)
+          expected_tree_sha = hashlib.sha256(
+              "".join(sorted(f"{sha}  ./{rel}\n" for rel, sha in target_hashes.items())).encode("utf-8")
+          ).hexdigest()
+          print(f"Target {tag}: {len(target_hashes)} files, tree sha256={expected_tree_sha}")
+
+          inv_out = run_tat(
+              "set -euo pipefail\n"
+              "if [ -d /var/www/benchyard-cn ]; then\n"
+              "  cd /var/www/benchyard-cn && find . -type f -exec sha256sum {} + | gzip -c | base64 -w0\n"
+              "fi\n",
+              timeout=60,
+          ).strip()
+          remote_hashes = {}
+          if inv_out:
+              raw_listing = gzip.decompress(base64.b64decode(inv_out)).decode("utf-8")
+              for line in raw_listing.splitlines():
+                  if not line.strip():
+                      continue
+                  sha, path = line.split(None, 1)
+                  rel = path[2:] if path.startswith("./") else path
+                  remote_hashes[rel] = sha.strip()
+          print(f"Remote /var/www/benchyard-cn: {len(remote_hashes)} files")
+
+          changed = sorted(
+              rel for rel, sha in target_hashes.items() if remote_hashes.get(rel) != sha
+          )
+          deleted = sorted(rel for rel in remote_hashes if rel not in target_hashes)
+          print(f"Diff summary: {len(changed)} changed/new, {len(deleted)} deleted")
+
+          if not changed and not deleted:
+              out = run_tat(
+                  'set -euo pipefail\ncurl -fsSI -H "Host: benchyard.cn" http://127.0.0.1/ | head -n 5\n',
+                  timeout=30,
+              )
+              print(out)
+              print(f"{tag} already deployed (tree {expected_tree_sha})")
+              sys.exit(0)
+
+          delta_bytes = b""
+          delta_sha = ""
+          if changed:
+              buf = io.BytesIO()
+              with gzip.GzipFile(fileobj=buf, mode="wb", compresslevel=9, mtime=0) as gz:
+                  with tarfile.open(fileobj=gz, mode="w") as tf:
+                      for rel in changed:
+                          tf.add(os.path.join(target_dist, rel), arcname=rel)
+              delta_bytes = buf.getvalue()
+              delta_sha = hashlib.sha256(delta_bytes).hexdigest()
+              print(f"Compressed delta archive: {len(delta_bytes)} bytes (sha256={delta_sha})")
+
+          if len(delta_bytes) <= 1_500_000:
+              run_tok = os.urandom(6).hex()
+              remote_tar = f"/tmp/www-cn-delta-{run_tok}.tar.gz"
+              qremote = shlex.quote(remote_tar)
+              qtag = shlex.quote(tag)
+              qtree = shlex.quote(expected_tree_sha)
+              applied = False
+              try:
+                  if changed:
+                      chunk_size = 30_000
+                      chunks = [
+                          delta_bytes[i : i + chunk_size]
+                          for i in range(0, len(delta_bytes), chunk_size)
+                      ]
+                      for idx, chunk in enumerate(chunks):
+                          op = ">" if idx == 0 else ">>"
+                          chunk_b64 = base64.b64encode(chunk).decode("ascii")
+                          print(
+                              f"Uploading delta chunk {idx + 1}/{len(chunks)} ({len(chunk)} bytes)...",
+                              flush=True,
+                          )
+                          run_tat(
+                              f"set -euo pipefail\nprintf '%s' '{chunk_b64}' | base64 -d {op} {qremote}\n",
+                              timeout=60,
+                          )
+                  lines = [
+                      "set -euo pipefail",
+                      'NEXT_DIR="/var/www/benchyard-cn.next-$$"',
+                      'PREV_DIR="/var/www/benchyard-cn.prev-$$"',
+                      f'trap \'rm -f {qremote}; rm -rf "$NEXT_DIR" "$PREV_DIR"\' EXIT',
+                  ]
+                  if changed:
+                      lines.append(
+                          f'echo {shlex.quote(delta_sha + "  " + remote_tar)} | sha256sum -c -'
+                      )
+                  lines.extend(
+                      [
+                          'mkdir -p "$NEXT_DIR"',
+                          'if [ -d /var/www/benchyard-cn ]; then cp -a /var/www/benchyard-cn/. "$NEXT_DIR/"; fi',
+                      ]
+                  )
+                  if deleted:
+                      del_payload = "\n".join(f"./{rel}" for rel in deleted) + "\n"
+                      del_b64 = base64.b64encode(del_payload.encode("utf-8")).decode("ascii")
+                      lines.append(
+                          f'(cd "$NEXT_DIR" && printf \'%s\' \'{del_b64}\' | base64 -d | xargs -r -d \'\\n\' rm -f -- && find . -depth -type d -empty -delete)'
+                      )
+                  if changed:
+                      lines.append(f'tar --no-same-owner -xzf {qremote} -C "$NEXT_DIR"')
+                  lines.extend(
+                      [
+                          'chmod -R u=rwX,go=rX "$NEXT_DIR"',
+                          'GOT_TREE="$(cd "$NEXT_DIR" && find . -type f -exec sha256sum {} + | LC_ALL=C sort | sha256sum | awk \'{print $1}\')"',
+                          f'test "$GOT_TREE" = {qtree}',
+                          'test -s "$NEXT_DIR/index.html"',
+                          'chown -R www-data:www-data "$NEXT_DIR"',
+                          'if [ -d /var/www/benchyard-cn ]; then mv /var/www/benchyard-cn "$PREV_DIR"; fi',
+                          'mv "$NEXT_DIR" /var/www/benchyard-cn',
+                          'rm -rf "$PREV_DIR"',
+                          'curl -fsSI -H "Host: benchyard.cn" http://127.0.0.1/ | head -n 5',
+                          f'echo "Deployed {qtag} to /var/www/benchyard-cn (tree $GOT_TREE)"',
+                      ]
+                  )
+                  out = run_tat("\n".join(lines) + "\n", timeout=120)
+                  applied = True
                   print(out)
-                  if tasks[0]["TaskStatus"] != "SUCCESS" or tr.get("ExitCode", 1) != 0:
-                      raise SystemExit(f"TAT rollout failed: status={tasks[0]['TaskStatus']} exit={tr.get('ExitCode')}")
-                  sys.exit(0)
-          raise SystemExit("Timed out waiting for TAT rollout")
+              finally:
+                  if not applied and changed:
+                      try:
+                          run_tat(f"rm -f {qremote}\n", timeout=30)
+                      except BaseException:
+                          pass
+          else:
+              print(
+                  f"Delta {len(delta_bytes)} bytes exceeds 1.5 MB; using parallel HTTP Range download..."
+              )
+              release_url = f"https://github.com/{repo}/releases/download/{tag}/www-cn-dist.tar.gz"
+
+              class NoRedirect(urllib.request.HTTPRedirectHandler):
+                  def redirect_request(self, req, fp, code, msg, headers, newurl):
+                      return None
+
+              no_redir = urllib.request.build_opener(NoRedirect())
+              probe = urllib.request.Request(release_url, headers={"Range": "bytes=0-0"})
+              direct_url = release_url
+              try:
+                  with no_redir.open(probe, timeout=20) as r:
+                      loc = r.headers.get("Location")
+                      if loc:
+                          direct_url = loc
+              except urllib.error.HTTPError as e:
+                  if e.code in (301, 302, 303, 307, 308) and e.headers.get("Location"):
+                      direct_url = e.headers["Location"]
+                  else:
+                      raise
+
+              qurl = shlex.quote(direct_url)
+              qsha = shlex.quote(archive_sha)
+              qsize = shlex.quote(str(archive_size))
+              qtree = shlex.quote(expected_tree_sha)
+              qtag = shlex.quote(tag)
+              script = (
+                  "set -euo pipefail\n"
+                  'TMP_TAR="$(mktemp /tmp/www-cn-dist.XXXXXX.tar.gz)"\n'
+                  'NEXT_DIR="/var/www/benchyard-cn.next-$$"\n'
+                  'PREV_DIR="/var/www/benchyard-cn.prev-$$"\n'
+                  'trap \'rm -f "$TMP_TAR"; rm -rf "$NEXT_DIR" "$PREV_DIR"\' EXIT\n'
+                  f'python3 - {qurl} "$TMP_TAR" {qsize} <<\'DL\'\n'
+                  "import concurrent.futures, os, sys, time, urllib.request\n"
+                  "url, out_path, total = sys.argv[1], sys.argv[2], int(sys.argv[3])\n"
+                  "chunk = 262144\n"
+                  "ranges = [(s, min(s + chunk - 1, total - 1)) for s in range(0, total, chunk)]\n"
+                  'fd = os.open(out_path, os.O_RDWR | os.O_CREAT | os.O_TRUNC, 0o600)\n'
+                  "try:\n"
+                  "    os.ftruncate(fd, total)\n"
+                  "    def fetch(start, end):\n"
+                  "        err = None\n"
+                  "        for attempt in range(1, 11):\n"
+                  "            try:\n"
+                  '                req = urllib.request.Request(url, headers={"Range": f"bytes={start}-{end}"})\n'
+                  "                with urllib.request.urlopen(req, timeout=60) as resp:\n"
+                  "                    data = resp.read()\n"
+                  "                if len(data) != end - start + 1:\n"
+                  '                    raise IOError(f"short read {len(data)}")\n'
+                  "                os.pwrite(fd, data, start)\n"
+                  "                return\n"
+                  "            except Exception as exc:\n"
+                  "                err = exc\n"
+                  "                time.sleep(min(attempt, 5))\n"
+                  '        raise RuntimeError(f"range {start}-{end} failed: {err}")\n'
+                  "    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:\n"
+                  "        futs = [pool.submit(fetch, s, e) for s, e in ranges]\n"
+                  "        for fut in concurrent.futures.as_completed(futs):\n"
+                  "            fut.result()\n"
+                  "finally:\n"
+                  "    os.close(fd)\n"
+                  "DL\n"
+                  f'echo {qsha}"  $TMP_TAR" | sha256sum -c -\n'
+                  'mkdir -p "$NEXT_DIR"\n'
+                  'tar --no-same-owner -xzf "$TMP_TAR" -C "$NEXT_DIR"\n'
+                  'chmod -R u=rwX,go=rX "$NEXT_DIR"\n'
+                  'GOT_TREE="$(cd "$NEXT_DIR" && find . -type f -exec sha256sum {} + | LC_ALL=C sort | sha256sum | awk \'{print $1}\')"\n'
+                  f'test "$GOT_TREE" = {qtree}\n'
+                  'test -s "$NEXT_DIR/index.html"\n'
+                  'chown -R www-data:www-data "$NEXT_DIR"\n'
+                  'if [ -d /var/www/benchyard-cn ]; then mv /var/www/benchyard-cn "$PREV_DIR"; fi\n'
+                  'mv "$NEXT_DIR" /var/www/benchyard-cn\n'
+                  'rm -rf "$PREV_DIR"\n'
+                  'curl -fsSI -H "Host: benchyard.cn" http://127.0.0.1/ | head -n 5\n'
+                  f'echo "Deployed {qtag} to /var/www/benchyard-cn (tree $GOT_TREE)"\n'
+              )
+              out = run_tat(script, timeout=300)
+              print(out)
           PY
