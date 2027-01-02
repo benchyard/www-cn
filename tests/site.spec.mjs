@@ -316,6 +316,15 @@ test("joint trial top entry and guide on desktop", async ({ page }) => {
   await expect(page.locator(".trial-entry svg.mark")).toHaveCount(1);
   await expect(page.locator(".trial-step")).toHaveCount(3);
   await expect(page.locator(".trial-resource")).toHaveCount(4);
+  const step1 = page.locator(".trial-step").nth(0);
+  await expect(step1).toContainText("首个团队");
+  await expect(step1).toContainText("quickstart-demo");
+  await expect(step1).toContainText(".acahti/pipelines/ci.yml");
+  const step3 = page.locator(".trial-step").nth(2);
+  await expect(step3).toContainText(
+    "自动触发 Acahti 流水线，由工作区内置 Runner 执行",
+  );
+  await expect(step3).toContainText("合并门禁 PR（fixes I-1）");
   const firstFooterNav = page
     .locator("footer nav[aria-label='产品'] a")
     .first();
@@ -374,6 +383,15 @@ for (const [width, height] of [
       await expect(page.locator(".trial-entry")).toHaveCount(2);
       await expect(page.locator(".trial-step")).toHaveCount(3);
       await expect(page.locator(".trial-resource")).toHaveCount(4);
+      const step1 = page.locator(".trial-step").nth(0);
+      await expect(step1).toContainText("首个团队");
+      await expect(step1).toContainText("quickstart-demo");
+      await expect(step1).toContainText(".acahti/pipelines/ci.yml");
+      const step3 = page.locator(".trial-step").nth(2);
+      await expect(step3).toContainText(
+        "自动触发 Acahti 流水线，由工作区内置 Runner 执行",
+      );
+      await expect(step3).toContainText("合并门禁 PR（fixes I-1）");
       const compareScroll = page.locator(".trial-compare .table-scroll");
       await expect(compareScroll.locator("tbody tr")).toHaveCount(3);
       expect(
