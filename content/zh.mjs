@@ -631,7 +631,7 @@ export default {
         {
           n: "01",
           title: "手机验证创建 Acahti 团队（30 秒）",
-          body: "打开 app.acahti.dev 注册页，验证手机号并设置团队标识。系统自动发放 30 天 5 个全栈联合席位、首批 10 点共享额度，并自动初始化 quickstart-demo 示例项目与引导事项 I-1。",
+          body: "打开 app.acahti.dev 注册页，完成手机号验证并创建首个团队。系统自动发放 30 天 5 个全栈联合席位、首批 10 点共享额度，并自动初始化 quickstart-demo 示例项目与同名 Git 仓库（含 .acahti/pipelines/ci.yml 与绿色就绪的流水线 #1），以及引导事项 I-1。",
           mock: {
             bar: "app.acahti.dev / 注册",
             rows: [
@@ -656,15 +656,15 @@ export default {
         },
         {
           n: "03",
-          title: "启动 4C8G 工作区跑通示例并邀请队友",
-          body: "创建 4C8G 云端工作区，选用 Qwen Code（通义千问）、Kimi、GLM 或 DeepSeek 读取示例事项 I-1 完成编码并打开私有预览。复制邀请链接即可拉最多 4 位队友共享同一团队点数池。",
+          title: "启动 4C8G 工作区跑通 Git 流水线闭环",
+          body: "创建 4C8G 云端工作区，Git 鉴权零配置、无需手工填 Token。克隆 quickstart-demo，推送分支 item/1 自动触发 Acahti 流水线，由工作区内置 Runner 执行；流水线通过后合并门禁 PR（fixes I-1）即可完成引导事项 I-1。也可邀请最多 4 位队友共享团队点数池。",
           mock: {
-            bar: "Benchyard 工作区",
+            bar: "Benchyard 工作区 · Runner",
             rows: [
               ["规格", "4C8G"],
-              ["示例事项", "I-1"],
+              ["分支 item/1", "流水线已通过"],
             ],
-            action: "打开私有预览",
+            action: "合并 PR fixes I-1",
           },
         },
       ],
@@ -686,8 +686,8 @@ export default {
           "试用席位按全栈联合席位配额发放，每位成员可创建 3 个工作区，并使用 4C8G 标准规格跑通示例。",
         ],
         [
-          "Keeper 零明文凭据 + 示例项目开箱即用",
-          "SSO 后 Keeper 密封托管个人令牌，工作区内只见占位符；quickstart-demo 与引导事项 I-1 自动就绪。",
+          "quickstart-demo 仓库 + 工作区 Runner 开箱即用",
+          "建队即得 quickstart-demo Git 仓库与 .acahti/pipelines/ci.yml；SSO 后 Keeper 零明文凭据托管，4C8G 工作区内置 Runner 自动执行流水线，与引导事项 I-1 一并就绪。",
         ],
       ],
       compareTitle: "第 1-30 天与第 31 天起",
